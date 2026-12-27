@@ -1,3 +1,4 @@
+import {referenceUrl,spellInfo,spellLookup,normalizeName} from '@/lib/reference';
 import React, { useState } from 'react';
 import { Spell } from '@/types';
 import { cn } from '@/lib/utils';
@@ -7,6 +8,8 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 interface SpellRowProps {
+  effects?: string[];
+  classNames?: string[];
   spell: Spell;
   onUpdate: (spell: Spell) => void;
   onDelete: () => void;
@@ -43,7 +46,8 @@ const FreeUsedBadge = ({
   );
 };
 
-export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, compact = false }) => {
+export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, compact = false, classNames=[], effects=[] }) => {
+  const rule=spellLookup.get(normalizeName(spell.name));
   const [isExpanded, setIsExpanded] = useState(false);
   
   const {
@@ -79,7 +83,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
           {/* Drag handle */}
           <button
             {...attributes}
-            {...listeners}
+            {...listeners} aria-label="Drag to reorder"
             className="text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing p-1 -ml-1 shrink-0"
           >
             <GripVertical size={compact ? 12 : 16} />
@@ -87,7 +91,8 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
 
           {/* Prepared checkbox */}
           <button
-            onClick={() => onUpdate({ ...spell, prepared: !spell.prepared })}
+            aria-label={'Prepared '+spell.name} aria-pressed={spell.prepared} data-tip={spell.grantSource?'Always prepared by '+spell.grantSource+'. Does not count against your limit.':'Mark as ready to cast. Unpreparing keeps the spell on your sheet.'}
+            disabled={!!spell.grantSource} onClick={() => onUpdate({ ...spell, prepared: !spell.prepared })}
             className={cn(
               "rounded border-2 transition-all flex items-center justify-center shrink-0",
               compact ? "w-4 h-4" : "w-6 h-6",
@@ -101,7 +106,11 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
           
           {/* Name + compact inline details */}
           <div className={cn("flex items-center min-w-0", compact ? "flex-1 gap-2" : "flex-1")}>
-            <input
+            {classNames.length>1 && <select aria-label="Casting class" className="text-xs bg-surface text-muted pr-1 max-w-24"
+              value={spell.castingClass??classNames[0]} onChange={e=>onUpdate({...spell,castingClass:e.target.value})}>
+              {classNames.map(cls=><option key={cls}>{cls}</option>)}
+            </select>}
+            <input aria-label="Spell name"
               value={spell.name}
               onChange={(e) => onUpdate({ ...spell, name: e.target.value })}
               placeholder="Spell Name"
@@ -125,7 +134,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
                   <input
                     value={spell.castingTime}
                     onChange={(e) => onUpdate({ ...spell, castingTime: e.target.value })}
-                    placeholder="Time"
+                    aria-label="Casting time" data-tip="Record the action, bonus action, reaction or longer time required to cast." placeholder="Time"
                     className="text-[11px] font-semibold bg-transparent outline-none w-20 focus:text-accent text-slate-500"
                   />
                 </div>
@@ -134,7 +143,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
                   <input
                     value={spell.range}
                     onChange={(e) => onUpdate({ ...spell, range: e.target.value })}
-                    placeholder="Range"
+                    aria-label="Spell range" data-tip="Maximum distance from the caster when casting. Self and Touch use different targeting rules." placeholder="Range"
                     className="text-[11px] font-semibold bg-transparent outline-none w-16 focus:text-accent text-slate-500"
                   />
                 </div>
@@ -191,7 +200,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
             {/* X — doesn’t count toward class cantrip / prepared limits */}
             <button
               type="button"
-              onClick={() => onUpdate({ ...spell, spellBudgetExempt: !spell.spellBudgetExempt })}
+              disabled={!!spell.grantSource} onClick={() => onUpdate({ ...spell, spellBudgetExempt: !spell.spellBudgetExempt })}
               title={
                 spell.spellBudgetExempt
                   ? 'Counts toward class limits'
@@ -254,7 +263,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
               {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
             </button>
             <button
-              onClick={onDelete}
+              aria-label="Remove spell" onClick={onDelete}
               className="text-slate-300 hover:text-red-500 transition-colors p-1"
             >
               <Trash2 size={16} />
@@ -277,7 +286,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
               <input
                 value={spell.castingTime}
                 onChange={(e) => onUpdate({ ...spell, castingTime: e.target.value })}
-                placeholder="Casting Time"
+                aria-label="Casting time" data-tip="Record the action, bonus action, reaction or longer time required to cast." placeholder="Casting Time"
                 className="text-[9px] font-black uppercase tracking-widest bg-transparent outline-none w-20 focus:text-accent"
               />
             </div>
@@ -287,7 +296,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
               <input
                 value={spell.range}
                 onChange={(e) => onUpdate({ ...spell, range: e.target.value })}
-                placeholder="Range"
+                aria-label="Spell range" data-tip="Maximum distance from the caster when casting. Self and Touch use different targeting rules." placeholder="Range"
                 className="text-[9px] font-black uppercase tracking-widest bg-transparent outline-none w-20 focus:text-accent"
               />
             </div>
@@ -295,7 +304,7 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
             <div className="flex gap-2 ml-auto flex-wrap justify-end">
               <button
                 type="button"
-                onClick={() => onUpdate({ ...spell, spellBudgetExempt: !spell.spellBudgetExempt })}
+                disabled={!!spell.grantSource} onClick={() => onUpdate({ ...spell, spellBudgetExempt: !spell.spellBudgetExempt })}
                 title={
                   spell.spellBudgetExempt
                     ? 'Counts toward class limits'
@@ -351,6 +360,14 @@ export const SpellRow: React.FC<SpellRowProps> = ({ spell, onUpdate, onDelete, c
                   <AlignLeft size={12} />
                   <span className="text-[9px] font-black uppercase tracking-widest">Description</span>
                 </div>
+                {effects.length>0&&<p className="text-xs text-accent font-bold">{effects.join(" · ")}</p>}
+                {rule && <div className="text-xs leading-5 text-slate-700 mb-2">
+                  <a className="underline" target="_blank" rel="noreferrer" href={referenceUrl('spell',rule.name)}>2024 · {rule.school} ↗</a>
+                  <p>{rule.castingTime} · {spellInfo[rule.name].components}</p>
+                  {(spell.description!==rule.description || spell.castingTime!==rule.castingTime) &&
+                    <button type="button" className="text-accent underline" data-tip="Replace casting time and description with the 2024 entry. Keeps preparation and free uses."
+                      onClick={()=>{if(window.confirm('Replace the casting time and description of '+spell.name+'? This removes any edits in those fields.')) onUpdate({...spell,castingTime:rule.castingTime,description:rule.description})}}>Use 2024 text</button>}
+                </div>}
                 <textarea
                   value={spell.description}
                   onChange={(e) => onUpdate({ ...spell, description: e.target.value })}

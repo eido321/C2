@@ -23,6 +23,9 @@ export interface Skill {
 }
 
 export interface Spell {
+  grantSource?: string;
+  grantPrior?: {prepared:boolean; exempt?:boolean};
+  castingClass?: string;
   id: string;
   name: string;
   level: number;
@@ -103,6 +106,8 @@ export interface SpecialInventoryItem {
 
 /** Limited-use class or custom abilities (e.g. Second Wind) — tracked on Combat tab */
 export interface AbilityUseTrack {
+  autoMax?: number;
+  recovery?: 'short' | 'long' | 'one';
   id: string;
   name: string;
   max: number;
@@ -157,7 +162,24 @@ export interface CharacterCompanion {
   extraNotes: string;
 }
 
+export type ClassTrack = { name: string; level: number; subclass: string };
 export interface Character {
+  invocations?: import('@/lib/choices').PickedInvocation[];
+  depthsSpent?: boolean;
+  luckSpent?: number;
+  encounter?: import('@/lib/encounter').Encounter;
+  freeSmiteSpent?: boolean;
+  relentlessAttempts?: number;
+  classes?: ClassTrack[];
+  land?: 'Arid'|'Polar'|'Temperate'|'Tropical';
+  armorModel?: 'Guardian'|'Infiltrator'|'Dreadnaught';
+  arcaneWard?: number;
+  subclassSelections?: Record<string,string>;
+  attunedItems?: number;
+  portent?: number[];
+  itemPlans?: {name:string;active:boolean}[];
+  diceSpent?: Record<string, number>;
+  pactSlots?: SpellSlots;
   id: string;
   name: string;
   image?: string;

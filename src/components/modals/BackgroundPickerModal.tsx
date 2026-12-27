@@ -1,3 +1,4 @@
+import { useDialog } from '@/lib/useDialog';
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Plus, BookOpen, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -31,6 +32,7 @@ interface Props {
 type AsiMode = 'two_one' | 'all_one';
 
 export const BackgroundPickerModal: React.FC<Props> = ({ onConfirm, onClose }) => {
+  const dialog=useDialog(onClose);
   const [step, setStep] = useState<'pick' | 'asi' | 'mi'>('pick');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<BackgroundTemplate | null>(null);
@@ -463,7 +465,7 @@ export const BackgroundPickerModal: React.FC<Props> = ({ onConfirm, onClose }) =
   const stepSequence = isMagicInitiate ? (['pick', 'asi', 'mi'] as const) : (['pick', 'asi'] as const);
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div {...dialog} aria-label="Background" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
@@ -495,7 +497,7 @@ export const BackgroundPickerModal: React.FC<Props> = ({ onConfirm, onClose }) =
                 />
               ))}
             </div>
-            <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+            <button aria-label="Close Background" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
               <X size={20} />
             </button>
           </div>

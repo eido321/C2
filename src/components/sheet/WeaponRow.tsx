@@ -1,3 +1,4 @@
+import { weaponReference } from '@/data/weaponReference';
 import React, { useState, useRef, useEffect } from 'react';
 import { Weapon, Ability } from '@/types';
 import { Trash2, Target, Dice5, ChevronDown, Check } from 'lucide-react';
@@ -98,7 +99,7 @@ export const WeaponRow: React.FC<WeaponRowProps> = ({
   return (
     <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 group relative space-y-4">
       <button 
-        onClick={onDelete}
+        aria-label="Remove weapon" onClick={onDelete}
         className="absolute top-4 right-4 text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
       >
         <Trash2 size={14} />
@@ -112,6 +113,7 @@ export const WeaponRow: React.FC<WeaponRowProps> = ({
             className="w-full font-black text-sm bg-transparent outline-none placeholder:text-slate-300"
             placeholder="Weapon Name (e.g. Longsword)"
           />
+          {weaponReference(weapon.name) && <p className="text-xs text-muted">Base · {weaponReference(weapon.name)} (if unlocked)</p>}
           
           <div className="flex flex-wrap gap-4 items-end">
             <div className="flex flex-col gap-1 min-w-[6.5rem]">
@@ -134,7 +136,7 @@ export const WeaponRow: React.FC<WeaponRowProps> = ({
               <span className="text-[8px] font-black uppercase tracking-widest text-muted">Prof?</span>
               <input
                 type="checkbox"
-                checked={weapon.proficient}
+                aria-label="Weapon proficiency" data-tip="Adds your proficiency bonus to attack rolls, without increasing weapon damage." checked={weapon.proficient}
                 onChange={(e) => onUpdate({ ...weapon, proficient: e.target.checked })}
                 className="w-4 h-4 accent-accent"
               />
@@ -144,7 +146,7 @@ export const WeaponRow: React.FC<WeaponRowProps> = ({
               <span className="text-[8px] font-black uppercase tracking-widest text-muted">Magic Bonus</span>
               <input
                 type="number"
-                value={weapon.bonus || 0}
+                aria-label="Weapon magic bonus" data-tip="A magic bonus applies to both attack and damage rolls." value={weapon.bonus || 0}
                 onChange={(e) => onUpdate({ ...weapon, bonus: parseInt(e.target.value) || 0 })}
                 className="w-12 text-[10px] font-bold bg-white border border-slate-200 rounded px-2 py-1 outline-none focus:border-accent"
               />
@@ -181,7 +183,7 @@ export const WeaponRow: React.FC<WeaponRowProps> = ({
         <div className="flex flex-col gap-1">
           <span className="text-[8px] font-black uppercase tracking-widest text-muted text-left">Damage Type</span>
           <input
-            value={weapon.damageType}
+            aria-label="Weapon damage type" data-tip="Use the damage type when checking a target’s resistance, immunity or vulnerability." value={weapon.damageType}
             onChange={(e) => onUpdate({ ...weapon, damageType: e.target.value })}
             className="text-[10px] font-bold bg-white border border-slate-200 rounded px-2 py-1 outline-none focus:border-accent"
             placeholder="Slashing, Piercing..."
@@ -190,7 +192,7 @@ export const WeaponRow: React.FC<WeaponRowProps> = ({
         <div className="flex flex-col gap-1">
           <span className="text-[8px] font-black uppercase tracking-widest text-muted text-left">Properties</span>
           <input
-            value={weapon.properties}
+            aria-label="Weapon properties" data-tip="Record any properties that affect attacks, such as Finesse or Reach." value={weapon.properties}
             onChange={(e) => onUpdate({ ...weapon, properties: e.target.value })}
             className="text-[10px] font-bold bg-white border border-slate-200 rounded px-2 py-1 outline-none focus:border-accent"
             placeholder="Finesse, Light, Versatile..."

@@ -1,3 +1,5 @@
+import { useDialog } from '@/lib/useDialog';
+import { weaponReference } from '@/data/weaponReference';
 import React, { useMemo, useState } from 'react';
 import { Search, ShoppingCart, Store, X } from 'lucide-react';
 import type { Character } from '@/types';
@@ -33,6 +35,7 @@ const CATEGORY_FILTERS: Array<'All' | ShopCategory> = [
 ];
 
 export const ShopModal: React.FC<ShopModalProps> = ({ character, onClose, onPurchase }) => {
+  const dialog=useDialog(onClose);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'All' | ShopCategory>('All');
   const [qtyById, setQtyById] = useState<Record<string, number>>({});
@@ -68,7 +71,7 @@ export const ShopModal: React.FC<ShopModalProps> = ({ character, onClose, onPurc
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div {...dialog} aria-label="Shop" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -142,7 +145,8 @@ export const ShopModal: React.FC<ShopModalProps> = ({ character, onClose, onPurc
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-sm text-slate-800 truncate">{it.name}</div>
                     <div className="text-[10px] font-black uppercase tracking-widest text-muted mt-0.5">
-                      {SHOP_CATEGORY_LABELS[it.category]} · {formatPriceCp(it.costCp)} each
+                      {SHOP_CATEGORY_LABELS[it.category]} · {formatPriceCp(it.costCp)} each{it.weightLb != null && ' · '+it.weightLb+' lb'}
+                      {it.category==='weapon' && <div>{weaponReference(it.name)}</div>}
                     </div>
                     {it.category === 'tool' && (
                       <div className="text-[10px] font-black uppercase tracking-widest text-muted mt-0.5">

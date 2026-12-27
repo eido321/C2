@@ -1,3 +1,6 @@
+import {referenceUrl,spellInfo} from '@/lib/reference';
+import { useDialog } from '@/lib/useDialog';
+import durations from '@/data/spellDuration.json';
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Plus, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -39,6 +42,7 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
   persistOpen,
   addButtonLabel = 'Add to Spellbook',
 }) => {
+  const dialog=useDialog(onClose);
   const [search, setSearch] = useState('');
   const [filterLevel, setFilterLevel] = useState<number>(currentLevel === 0 ? -1 : currentLevel);
   const [filterClass, setFilterClass] = useState<string>(lockClassFilter ?? '');
@@ -66,7 +70,7 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
   }, [search, filterLevel, filterClass, lockClassFilter, restrictToLevels, excludeSpellNames]);
 
   return (
-    <div className={cn('fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4', stackZClassName)}>
+    <div {...dialog} aria-label="Spell library" className={cn('fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4', stackZClassName)}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
 
         {/* Header */}
@@ -80,7 +84,7 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
               <p className="text-[11px] text-slate-400 font-medium">2024 Player's Handbook</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+          <button aria-label="Close Spell library" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
             <X size={20} />
           </button>
         </div>
@@ -165,9 +169,9 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
         </div>
 
         {/* Content: list + detail panel */}
-        <div className="flex flex-1 min-h-0">
+        <div className="grid grid-rows-2 sm:flex flex-1 min-h-0">
           {/* Spell list */}
-          <div className="w-1/2 border-r border-slate-100 overflow-y-auto">
+          <div className="w-full sm:w-1/2 border-r border-slate-100 overflow-y-auto">
             {filtered.length === 0 ? (
               <div className="text-center py-16 text-slate-400 text-sm italic">No spells found</div>
             ) : (
@@ -212,13 +216,14 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
           </div>
 
           {/* Detail panel */}
-          <div className="w-1/2 overflow-y-auto">
+          <div className="w-full sm:w-1/2 overflow-y-auto">
             {selected ? (
               <div className="p-6 space-y-4">
                 <div>
                   <h3 className="font-black text-xl text-slate-900">{selected.name}</h3>
                   <p className="text-xs text-slate-500 font-semibold mt-1">
                     {selected.level === 0 ? 'Cantrip' : `${LEVEL_LABELS[selected.level]} Spell`}
+                    {' · '+spellInfo[selected.name]?.school}
                     {selected.isRitual && ' · Ritual'}
                     {selected.isConcentration && ' · Concentration'}
                   </p>
@@ -246,8 +251,8 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
                   {[
                     { label: 'Casting Time', value: selected.castingTime },
                     { label: 'Range',         value: selected.range },
-                    { label: 'Components',    value: [selected.components.v && 'V', selected.components.s && 'S', selected.components.m && 'M'].filter(Boolean).join(', ') || '—' },
-                    { label: 'Duration',      value: selected.isConcentration ? 'Concentration' : 'Instantaneous' },
+                    { label: 'Components',    value: spellInfo[selected.name]?.components ?? ([selected.components.v && 'V', selected.components.s && 'S', selected.components.m && 'M'].filter(Boolean).join(', ') || '—') },
+                    { label: 'Duration', value: durations[selected.name] ?? (selected.isConcentration ? 'Concentration' : 'See description') },
                   ].map(({ label, value }) => (
                     <div key={label} className="bg-slate-50 rounded-xl p-3">
                       <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</div>
@@ -258,7 +263,7 @@ export const SpellPickerModal: React.FC<SpellPickerModalProps> = ({
 
                 <div>
                   <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2">Description</div>
-                  <p className="text-sm text-slate-600 leading-relaxed">{selected.description}</p>
+                  {spellInfo[selected.name] && <a className="text-xs underline text-accent" target="_blank" rel="noreferrer" href={referenceUrl('spell',selected.name)}>Read on AideDD ↗</a>}<p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">{selected.description}</p>
                 </div>
 
                 <button

@@ -1,3 +1,5 @@
+import {transform} from '@/lib/combatActions';
+import { tracks } from '@/lib/classes';
 import React, { useMemo, useState } from 'react';
 import {
   PawPrint,
@@ -43,9 +45,11 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  const druid = tracks(character).find(t => t.name === 'Druid');
+  const druidLevel = druid?.level ?? 0;
   const rules = useMemo(
-    () => getWildShapeRules(character.level, character.subclass),
-    [character.level, character.subclass],
+    () => getWildShapeRules(druidLevel, druid?.subclass ?? ''),
+    [druidLevel, druid?.subclass ?? ''],
   );
 
   const wisMod = getModifier(character.abilities.wis);
@@ -84,7 +88,7 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
   const expendUse = () => {
     if (!rules.hasWildShape || maxUses <= 0) return;
     if (ws.usesExpended >= maxUses) return;
-    setWs({ ...ws, usesExpended: ws.usesExpended + 1 });
+    onUpdate(transform(character,ws.bookmarkedBeastIds.includes(expandedId??'')?expandedId??undefined:undefined));
   };
 
   /** 2024 PHB: regain 1 expended use after a Short Rest */
@@ -112,7 +116,7 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
     setWs({ ...ws, bookmarkedBeastIds: [...set] });
   };
 
-  if (character.class !== 'Druid') {
+  if (!druid) {
     return (
       <div className="space-y-8">
         <div className="stat-card space-y-4">
@@ -167,14 +171,14 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
               className={cn(
                 'text-left rounded-xl border p-3 transition-colors',
                 ws.primalOrder === opt.id
-                  ? 'border-amber-500 bg-zinc-800 ring-1 ring-amber-400/35'
-                  : 'border-zinc-600 bg-zinc-800/50 hover:border-zinc-500',
+                  ? 'border-amber-500 bg-accent/10 ring-1 ring-amber-400/35'
+                  : 'border-border bg-surface hover:border-zinc-500',
               )}
             >
               <div
                 className={cn(
                   'text-xs font-black',
-                  ws.primalOrder === opt.id ? 'text-zinc-100' : 'text-zinc-200',
+                  ws.primalOrder === opt.id ? 'text-ink' : 'text-ink',
                 )}
               >
                 {opt.title}
@@ -182,7 +186,7 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
               <p
                 className={cn(
                   'text-[10px] mt-1 leading-relaxed',
-                  ws.primalOrder === opt.id ? 'text-zinc-400' : 'text-muted',
+                  ws.primalOrder === opt.id ? 'text-muted' : 'text-muted',
                 )}
               >
                 {opt.body}
@@ -203,7 +207,7 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
           <div>
             <h3 className="text-xs font-black uppercase tracking-widest">Wild Shape</h3>
             <p className="text-[10px] text-muted mt-0.5">
-              2024 Player&apos;s Handbook — Druid class. Bonus Action to assume a beast you have seen; mental stats stay yours.
+              2024 Player&apos;s Handbook — Druid class. Bonus Action to assume a known Beast form; mental stats stay yours.
             </p>
           </div>
         </div>
@@ -219,9 +223,9 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-widest text-emerald-800">
-                  Your limits at level {character.level}
+                  Your limits at level {druidLevel}
                 </div>
-                <ul className="text-[11px] text-emerald-900 space-y-1 list-disc list-inside leading-relaxed">
+                <ul className="text-[11px] text-emerald-800 space-y-1 list-disc list-inside leading-relaxed">
                   <li>
                     Max beast CR:{' '}
                     <span className="font-black">
@@ -229,10 +233,10 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
                     </span>
                   </li>
                   <li>
-                    Swim speed: {rules.allowSwim ? 'Allowed' : 'Not until level 4'}
+                    Swim speed: {rules.allowSwim ? 'Allowed' : 'Unavailable'}
                   </li>
                   <li>
-                    Fly speed: {rules.allowFly ? 'Allowed' : 'Not until level 7'}
+                    Fly speed: {rules.allowFly ? 'Allowed' : 'Not until Druid level 8'}
                   </li>
                   <li>
                     Uses (pool):{' '}
@@ -241,13 +245,13 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
                     </span>
                   </li>
                 </ul>
-                <p className="text-[10px] text-emerald-900/90 leading-snug pt-1 border-t border-emerald-200/80">
+                <p className="text-[10px] text-emerald-800 leading-snug pt-1 border-t border-emerald-200/80">
                   <span className="font-black">Rest:</span> regain{' '}
                   <span className="font-black">1</span> use after a Short Rest; regain{' '}
                   <span className="font-black">all</span> uses after a Long Rest (2024 PHB).
                 </p>
                 {rules.hasArchdruid && (
-                  <p className="text-[10px] text-emerald-900/90 leading-snug pt-1 border-t border-emerald-200/80">
+                  <p className="text-[10px] text-emerald-800 leading-snug pt-1 border-t border-emerald-200/80">
                     <span className="font-black">Archdruid:</span> when you roll Initiative, if you have{' '}
                     <span className="font-black">no</span> uses left, you regain{' '}
                     <span className="font-black">one</span> use (pool still caps at {maxUses}).
@@ -260,19 +264,22 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
                   <BookOpen size={12} /> On transforming
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  You take the beast&apos;s game statistics except mental scores; you keep your alignment, personality, and memories.
-                  You can&apos;t cast spells in beast form (until Beast Spells at 18th level, with limits). You keep concentration.
-                  Revert at 0 beast HP (overflow damage applies) or as a Bonus Action.
+                  Use the Beast form’s statistics with your own HP, Hit Dice, mental scores and proficiencies.
+                  Losing temporary HP does not end the form. You can maintain concentration.
+                  {rules.isMoon && ' You can cast your Circle of the Moon spells while transformed.'}
+                  {' '}Other spellcasting requires an exception such as Beast Spells at Druid level 18.
+                  The form lasts up to half your Druid level in hours. It ends early if you use Wild Shape again,
+                  become Incapacitated, die or dismiss it as a Bonus Action.
                 </p>
                 <p className="text-[11px] text-slate-700 font-semibold">
-                  Temp HP when you transform: equal to your Druid level (2024 PHB).
+                  Temporary HP on transformation: {druidLevel * (rules.isMoon ? 3 : 1)}.
                 </p>
-                {rules.isMoon && character.level >= 3 && (
+                {rules.isMoon && druidLevel >= 3 && (
                   <div className="pt-2 border-t border-slate-200 space-y-1">
                     <div className="text-[10px] font-black uppercase text-indigo-700 flex items-center gap-1">
                       <Moon size={12} /> Circle of the Moon — Circle Forms
                     </div>
-                    <p className="text-[11px] text-indigo-900/90 leading-relaxed">
+                    <p className="text-[11px] text-indigo-800 leading-relaxed">
                       Max CR also follows Druid level ÷ 3 (round down), combined with the class table (use the higher result shown left).
                       AC = max(beast AC, 13 + WIS modifier). Temp HP = 3 × Druid level when you use this circle&apos;s Wild Shape.
                     </p>
@@ -285,7 +292,7 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
               <button
                 type="button"
                 onClick={expendUse}
-                disabled={remaining === 0}
+                disabled={remaining === 0||transform(character)===character}
                 className={cn(
                   'px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wide border transition-all',
                   remaining === 0
@@ -399,7 +406,7 @@ export const WildShapeTab: React.FC<Props> = ({ character, onUpdate }) => {
                     bookmarked={ws.bookmarkedBeastIds.includes(b.id)}
                     onToggleBookmark={() => toggleBookmark(b.id)}
                     wisMod={wisMod}
-                    isMoon={rules.isMoon && character.level >= 3}
+                    isMoon={rules.isMoon && druidLevel >= 3}
                     skillsLine={skillsLine}
                     skillsHasOverride={skillsHasOverride}
                     onSkillsLineChange={(value) => {

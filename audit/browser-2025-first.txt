@@ -1,0 +1,95 @@
+
+> react-example@0.0.0 test:browser
+> playwright test tests/browser.spec.mjs --workers=1
+
+[WebServer] (node:30332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 37 tests using 1 worker
+
+(node:15468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\browser.spec.mjs:21:1 › new sheet → fixed HP → subclass → CON → JSON and PDF (2.0s)
+  ok  2 tests\browser.spec.mjs:55:1 › recover corrupt data and blocked saves (727ms)
+  ok  3 tests\browser.spec.mjs:64:1 › two tabs cannot silently overwrite a newer roster (809ms)
+Axe []
+  ok  4 tests\browser.spec.mjs:71:1 › rules, wizard, keyboard, both themes and all default sections (19.0s)
+  ok  5 tests\browser.spec.mjs:93:1 › rolled HP, refresh mid-flow, cap and undo deletion (1.2s)
+  ok  6 tests\browser.spec.mjs:104:1 › guided dwarf fighter with Tough and point buy (1.7s)
+  ok  7 tests\browser.spec.mjs:117:3 › Wizard spell selection offline (1.1s)
+  ok  8 tests\browser.spec.mjs:117:3 › Warlock spell selection offline (1.1s)
+  ok  9 tests\browser.spec.mjs:117:3 › Paladin spell selection offline (1.0s)
+  x  10 tests\browser.spec.mjs:117:3 › Ranger spell selection offline (1.1s)
+(node:2416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 11 tests\browser.spec.mjs:117:3 › Sorcerer spell selection offline (1.1s)
+  ok 12 tests\browser.spec.mjs:138:3 › guided progression Fighter (2.1s)
+  ok 13 tests\browser.spec.mjs:138:3 › guided progression Barbarian (2.0s)
+  ok 14 tests\browser.spec.mjs:138:3 › guided progression Monk (2.2s)
+  ok 15 tests\browser.spec.mjs:138:3 › guided progression Rogue (3.0s)
+  ok 16 tests\browser.spec.mjs:138:3 › guided progression Paladin (2.4s)
+  ok 17 tests\browser.spec.mjs:138:3 › guided progression Ranger (2.4s)
+  ok 18 tests\browser.spec.mjs:138:3 › guided progression Wizard (5.4s)
+  ok 19 tests\browser.spec.mjs:138:3 › guided progression Bard (3.4s)
+  ok 20 tests\browser.spec.mjs:138:3 › guided progression Cleric (3.0s)
+  ok 21 tests\browser.spec.mjs:138:3 › guided progression Druid (3.2s)
+  ok 22 tests\browser.spec.mjs:138:3 › guided progression Sorcerer (3.5s)
+  ok 23 tests\browser.spec.mjs:138:3 › guided progression Warlock (2.7s)
+  ok 24 tests\browser.spec.mjs:138:3 › guided progression Artificer (2.8s)
+  ok 25 tests\browser.spec.mjs:176:1 › large roster, inventory and entire spell catalogue (5.3s)
+  ok 26 tests\browser.spec.mjs:213:1 › multiclass prerequisites, mixed dice, caster and pact pools, rest and reload (4.6s)
+  ok 27 tests\browser.spec.mjs:233:3 › casting subclass Arcane Trickster (1.3s)
+  ok 28 tests\browser.spec.mjs:233:3 › casting subclass Eldritch Knight (1.4s)
+  ok 29 tests\browser.spec.mjs:243:1 › optional panels edit, cancel, spend, bookmark, save and reopen (9.1s)
+  ok 30 tests\browser.spec.mjs:275:1 › pickers, equipment, shop, special item and portrait (2.5s)
+  ok 31 tests\browser.spec.mjs:300:1 › feat gates, nested Escape, CON feat and level undo (1.2s)
+  ok 32 tests\browser.spec.mjs:316:1 › dragging custom features persists order (1.9s)
+  ok 33 tests\browser.spec.mjs:326:1 › Land magic preserves Wizard spells, swaps terrain and spends shape uses (1.5s)
+  ok 34 tests\browser.spec.mjs:343:1 › legacy Armorer converts by choice, plans persist and Guardian checks HP (1.6s)
+  ok 35 tests\browser.spec.mjs:358:1 › Cartographer specialization on guided advancement (1.0s)
+  x  36 tests\browser.spec.mjs:366:1 › star map and magical discoveries survive reload without spending prepared capacity (4.7s)
+(node:17360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 37 tests\browser.spec.mjs:379:1 › Abjurer ward absorbs damage before temp and current HP (1.4s)
+
+
+  1) tests\browser.spec.mjs:117:3 › Ranger spell selection offline ─────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      131 |     const [result]=await roster(p);
+      132 |     expect(result.level).toBe(2);
+    > 133 |     expect(new Set(result.spellcasting.spells.map(s=>s.name)).size).toBe(count+(cls==='Paladin'?1:0));
+          |                                                                     ^
+      134 |     expect(result.spellcasting.slots[1].total).toBe(['Wizard','Sorcerer'].includes(cls)?3:2);
+      135 |   });
+      136 | }
+        at C:\Projects\C2\tests\browser.spec.mjs:133:69
+
+    Error Context: test-results\tests-browser-Ranger-spell-selection-offline\error-context.md
+
+  2) tests\browser.spec.mjs:366:1 › star map and magical discoveries survive reload without spending prepared capacity 
+
+    TimeoutError: locator.selectOption: Timeout 4000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Star Map', { exact: true })
+
+
+      367 |   await seed(p,{class:'Bard',subclass:'College of Lore',level:9,abilities:stats,classes:[{name:'Bard',level:6,subclass:'College of Lore'},{name:'Druid',level:3,subclass:'Circle of the Stars'}]});
+      368 |   await click(p,'Features');
+    > 369 |   await p.getByLabel('Star Map',{exact:true}).selectOption('Held');
+          |                                               ^
+      370 |   await p.getByLabel('Magical Discoveries · first').selectOption('Fireball');
+      371 |   await p.getByLabel('Magical Discoveries · second').selectOption('Guidance');
+      372 |   await p.getByLabel('Star Map',{exact:true}).selectOption('Stowed');
+        at C:\Projects\C2\tests\browser.spec.mjs:369:47
+
+    Error Context: test-results\tests-browser-star-map-and-bd201--spending-prepared-capacity\error-context.md
+
+  2 failed
+    tests\browser.spec.mjs:117:3 › Ranger spell selection offline ──────────────────────────────────
+    tests\browser.spec.mjs:366:1 › star map and magical discoveries survive reload without spending prepared capacity 
+  35 passed (1.8m)

@@ -79,7 +79,7 @@ function mergeModifiers(
   for (const k of SCALAR_MOD_KEYS) {
     if (!Object.prototype.hasOwnProperty.call(patch, k)) continue;
     const v = patch[k as keyof typeof patch];
-    if (v === undefined || v === 0 || (typeof v === 'number' && Number.isNaN(v))) {
+    if (typeof v !== 'number' || v === 0 || !Number.isFinite(v)) {
       delete (merged as Record<string, unknown>)[k];
     } else {
       (merged as Record<string, number>)[k] = v;
@@ -132,7 +132,7 @@ export function SpecialInventoryItemCard({
       setUploadBusy(true);
       try {
         const result = await compressImageFileToDataUrl(file);
-        if (!result.ok) {
+        if (result.ok === false) {
           setUploadError(result.error);
           return;
         }

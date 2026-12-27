@@ -1,0 +1,57 @@
+
+> react-example@0.0.0 test:browser
+> playwright test tests/browser.spec.mjs --workers=1
+
+[WebServer] (node:33976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 43 tests using 1 worker
+
+(node:17712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\browser.spec.mjs:21:1 › new sheet → fixed HP → subclass → CON → JSON and PDF (1.9s)
+  ok  2 tests\browser.spec.mjs:55:1 › recover corrupt data and blocked saves (752ms)
+  ok  3 tests\browser.spec.mjs:64:1 › two tabs cannot silently overwrite a newer roster (885ms)
+Axe []
+  ok  4 tests\browser.spec.mjs:71:1 › rules, wizard, keyboard, both themes and all default sections (18.9s)
+  ok  5 tests\browser.spec.mjs:93:1 › rolled HP, refresh mid-flow, cap and undo deletion (1.4s)
+  ok  6 tests\browser.spec.mjs:104:1 › guided dwarf fighter with Tough and point buy (1.7s)
+  ok  7 tests\browser.spec.mjs:117:3 › Wizard spell selection offline (1.1s)
+  ok  8 tests\browser.spec.mjs:117:3 › Warlock spell selection offline (1.1s)
+  ok  9 tests\browser.spec.mjs:117:3 › Paladin spell selection offline (1.1s)
+  ok 10 tests\browser.spec.mjs:117:3 › Ranger spell selection offline (1.3s)
+  ok 11 tests\browser.spec.mjs:117:3 › Sorcerer spell selection offline (4.6s)
+  ok 12 tests\browser.spec.mjs:141:3 › guided progression Fighter (2.1s)
+  ok 13 tests\browser.spec.mjs:141:3 › guided progression Barbarian (2.0s)
+  ok 14 tests\browser.spec.mjs:141:3 › guided progression Monk (1.9s)
+  ok 15 tests\browser.spec.mjs:141:3 › guided progression Rogue (2.7s)
+  ok 16 tests\browser.spec.mjs:141:3 › guided progression Paladin (2.3s)
+  ok 17 tests\browser.spec.mjs:141:3 › guided progression Ranger (2.3s)
+  ok 18 tests\browser.spec.mjs:141:3 › guided progression Wizard (4.7s)
+  ok 19 tests\browser.spec.mjs:141:3 › guided progression Bard (2.8s)
+  ok 20 tests\browser.spec.mjs:141:3 › guided progression Cleric (2.9s)
+  ok 21 tests\browser.spec.mjs:141:3 › guided progression Druid (2.8s)
+  ok 22 tests\browser.spec.mjs:141:3 › guided progression Sorcerer (3.1s)
+  ok 23 tests\browser.spec.mjs:141:3 › guided progression Warlock (2.5s)
+  ok 24 tests\browser.spec.mjs:141:3 › guided progression Artificer (2.5s)
+  ok 25 tests\browser.spec.mjs:179:1 › large roster, inventory and entire spell catalogue (4.7s)
+  ok 26 tests\browser.spec.mjs:216:1 › multiclass prerequisites, mixed dice, caster and pact pools, rest and reload (4.4s)
+  ok 27 tests\browser.spec.mjs:236:3 › casting subclass Arcane Trickster (1.3s)
+  ok 28 tests\browser.spec.mjs:236:3 › casting subclass Eldritch Knight (1.4s)
+  ok 29 tests\browser.spec.mjs:246:1 › optional panels edit, cancel, spend, bookmark, save and reopen (9.1s)
+  ok 30 tests\browser.spec.mjs:278:1 › pickers, equipment, shop, special item and portrait (2.3s)
+  ok 31 tests\browser.spec.mjs:303:1 › feat gates, nested Escape, CON feat and level undo (1.2s)
+  ok 32 tests\browser.spec.mjs:319:1 › dragging custom features persists order (1.9s)
+  ok 33 tests\browser.spec.mjs:329:1 › Land magic preserves Wizard spells, swaps terrain and spends shape uses (1.5s)
+  ok 34 tests\browser.spec.mjs:346:1 › legacy Armorer converts by choice, plans persist and Guardian checks HP (1.7s)
+  ok 35 tests\browser.spec.mjs:361:1 › Cartographer specialization on guided advancement (1.2s)
+  ok 36 tests\browser.spec.mjs:369:1 › star map and magical discoveries survive reload without spending prepared capacity (1.3s)
+  ok 37 tests\browser.spec.mjs:382:1 › Abjurer ward absorbs damage before temp and current HP (1.4s)
+  ok 38 tests\browser.spec.mjs:389:1 › hover, keyboard, Escape and tap-to-inspect help never spend resources (2.1s)
+  ok 39 tests\browser.spec.mjs:405:1 › Champion Assassin Berserker turn survives reload, surge, undo and a rest (2.2s)
+  ok 40 tests\browser.spec.mjs:418:1 › mobile Paladin Wizard ward and concentration workflow (1.6s)
+  ok 41 tests\browser.spec.mjs:435:3 › touch help › tap to inspect across tabs and dark mode (1.5s)
+  ok 42 tests\browser.spec.mjs:446:1 › Combat condition help and incapacitation apply without changing class data (1.5s)
+  ok 43 tests\browser.spec.mjs:458:1 › mobile rules library searches five indexes without changing saves (1.6s)
+
+  43 passed (1.9m)

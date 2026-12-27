@@ -1,3 +1,15 @@
+import {useDialog} from '@/lib/useDialog';
+function RulesDialog({close,children}:{close:()=>void;children:React.ReactNode}){
+  const props=useDialog(close);
+  React.useEffect(()=>{
+    // Filtering can remove the focused result, leaving focus on the document body.
+    const restoreFocus=()=>{ if(document.activeElement===document.body)props.ref.current?.focus({preventScroll:true}) };
+    const observer=new MutationObserver(restoreFocus);
+    if(props.ref.current)observer.observe(props.ref.current,{childList:true,subtree:true});
+    return ()=>observer.disconnect();
+  },[props.ref]);
+  return <div {...props} aria-label="Rules" className="fixed inset-0 z-[100] flex flex-col bg-black/80 backdrop-blur-sm">{children}</div>
+}
 import React, { useState, useRef, useEffect } from 'react';
 import { Character } from '@/types';
 import {
@@ -16,9 +28,15 @@ import {
   PanelRightClose,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { RulesAssistantPanel } from '@/components/rules/RulesAssistantPanel';
+const RulesLibrary = React.lazy(()=>import('@/components/rules/RulesLibrary'));
+const RulesAssistantPanel = __HAS_RULES_PDF__ ? React.lazy(async () => ({
+  default: (await import('@/components/rules/RulesAssistantPanel')).RulesAssistantPanel,
+})) : null;
 
 interface SidebarProps {
+  openAccount:()=>void;
+  signedIn:boolean;
+  onUpdate:(c:Character)=>void;
   characters: Character[];
   activeId: string;
   onSelect: (id: string) => void;
@@ -32,7 +50,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  characters,
+  characters,onUpdate,openAccount,signedIn,
   activeId,
   onSelect,
   onAdd,
@@ -43,6 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMinimized,
   setIsMinimized
 }) => {
+  const [book,setBook] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [rulesAssistantOpen, setRulesAssistantOpen] = useState(true);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -63,18 +82,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      <div className={cn(
-        "fixed inset-0 z-[100] flex flex-col bg-black/80 backdrop-blur-sm transition-opacity duration-200",
-        rulesOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-      )}>
+      {rulesOpen && <RulesDialog close={()=>setRulesOpen(false)}>
         <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-slate-900 border-b border-white/10 shrink-0 gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="flex items-center gap-2 text-white font-bold text-lg shrink-0">
               <BookOpen size={20} />
               <span>Rules</span>
             </div>
-            <button
-              type="button"
+            <button className="text-sm px-3 py-2 rounded-lg text-white bg-white/10" onClick={()=>setBook(!book)}>{book?'Library':RulesAssistantPanel?'Local PDF':'Free rules'}</button>
+            {book && RulesAssistantPanel && <button
+              type="button" aria-label="Toggle rules assistant"
               onClick={() => setRulesAssistantOpen((o) => !o)}
               className="flex items-center gap-1.5 text-xs font-bold text-white/70 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-white/10 border border-white/10 transition-colors shrink-0"
               aria-expanded={rulesAssistantOpen}
@@ -86,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <PanelRightOpen size={16} className="text-emerald-400" />
               )}
               <span className="hidden sm:inline">{rulesAssistantOpen ? 'Hide assistant' : 'Assistant'}</span>
-            </button>
+            </button>}
           </div>
           <button
             onClick={() => setRulesOpen(false)}
@@ -96,22 +113,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <X size={22} />
           </button>
         </div>
-        <div className="flex flex-1 min-h-0 flex-col md:flex-row overflow-hidden">
-          <iframe
+        {!book ? <React.Suspense fallback={<p className="text-white p-4">Opening library…</p>}><RulesLibrary character={characters.find(c=>c.id===activeId)??characters[0]} save={onUpdate} /></React.Suspense> : <div className="flex flex-1 min-h-0 flex-col md:flex-row overflow-hidden">
+          {!RulesAssistantPanel ? <div className="m-auto bg-surface text-ink rounded-xl p-6 max-w-md">
+            <h2 className="text-xl font-bold">2024 rules</h2>
+            <p className="my-3">No local rulebook is installed. Add your own public/rules.pdf and restart C2 to use local search.</p>
+            <a className="underline" href="https://www.dndbeyond.com/sources/dnd/br-2024" target="_blank" rel="noreferrer">Open the official free rules ↗</a>
+          </div> : <iframe
             src={rulesPdfUrl}
             className="flex-1 min-h-[min(42vh,360px)] md:min-h-0 w-full border-0 bg-white"
             title="Rules PDF"
-          />
-          {rulesAssistantOpen ? (
+          />}
+          {RulesAssistantPanel && rulesAssistantOpen ? (
             <div
               id="rules-assistant-panel"
               className="flex flex-1 min-h-0 min-w-0 md:w-[380px] md:max-w-[42vw] md:flex-none border-t md:border-t-0 md:border-l border-white/10"
             >
-              <RulesAssistantPanel onCollapse={() => setRulesAssistantOpen(false)} />
+              <React.Suspense fallback="Opening local rules…"><RulesAssistantPanel onCollapse={() => setRulesAssistantOpen(false)} /></React.Suspense>
             </div>
           ) : null}
-        </div>
-      </div>
+        </div>}
+      </RulesDialog>}
 
       <div
         className={cn(
@@ -120,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       >
         <button
-          onClick={() => setIsMinimized(!isMinimized)}
+          aria-label={isMinimized ? "Show characters" : "Collapse characters"} onClick={() => setIsMinimized(!isMinimized)}
           className="absolute -right-3 top-10 bg-accent text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-50"
         >
           {isMinimized ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
@@ -142,7 +163,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {characters.map((char) => (
             <div
-              key={char.id}
+              key={char.id} role="button" tabIndex={0} aria-label={char.name} title={char.name}
+              onKeyDown={e => {
+                if (e.target === e.currentTarget && ['Enter', ' '].includes(e.key)) {
+                  e.preventDefault(); onSelect(char.id);
+                }
+              }}
               className={cn(
                 "group flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-all duration-200 relative",
                 char.id === activeId
@@ -159,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {!isMinimized && (
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-sm truncate">{char.name || 'Unnamed'}</div>
-                  <div className="text-[10px] uppercase opacity-60 truncate">Lvl {char.level} {char.class}</div>
+                  <div className="text-[10px] uppercase opacity-60 truncate">Lvl {char.level} {char.classes?.map(t=>t.name+' '+t.level).join(' / ') ?? char.class}</div>
                 </div>
               )}
 
@@ -168,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={(e) => {
                     e.stopPropagation();
                     onDelete(char.id);
-                  }}
+                  }} aria-label={"Delete " + char.name}
                   className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-400 transition-all"
                 >
                   <Trash2 size={14} />
@@ -178,7 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ))}
 
           <button
-            onClick={onAdd}
+            aria-label="New character" title="New character" onClick={onAdd}
             className={cn(
               "w-full flex items-center gap-3 p-2.5 rounded-xl border-2 border-dashed border-white/10 hover:border-accent/50 hover:bg-accent/5 transition-all text-white/40 hover:text-accent mt-2",
               isMinimized && "justify-center"
@@ -190,8 +216,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <div className="p-4 space-y-2 border-t border-white/10 shrink-0">
+          <button aria-label="Account" title={signedIn?'Manage account':'Sign in or register'} onClick={openAccount}
+            className={cn('flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-bold text-white hover:bg-white/10',isMinimized?'justify-center':'px-3')}>
+            <User size={18}/>{!isMinimized&&(signedIn?'Account':'Sign in')}
+          </button>
           <button
-            onClick={() => setRulesOpen(true)}
+            aria-label="Rules" title="Rules" onClick={() => setRulesOpen(true)}
             className={cn(
               "w-full flex items-center gap-3 p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-sm font-bold",
               isMinimized && "justify-center"
@@ -203,7 +233,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div ref={exportWrapRef} className="relative">
             <button
               type="button"
-              onClick={() => setExportMenuOpen((o) => !o)}
+              aria-label="Export character" title="Export character" onClick={() => setExportMenuOpen((o) => !o)}
               disabled={exporting}
               className={cn(
                 'w-full flex items-center gap-3 p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition-all text-sm font-bold',

@@ -1,0 +1,32 @@
+[WebServer] (node:34568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 3 workers
+
+(node:38932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 tests\browser.spec.mjs:117:3 › Warlock spell selection offline (1.7s)
+  ok  1 tests\browser.spec.mjs:141:3 › guided progression Fighter (2.8s)
+  ok  2 tests\browser.spec.mjs:141:3 › guided progression Barbarian (2.8s)
+  ok  4 tests\browser.spec.mjs:141:3 › guided progression Monk (2.4s)
+  ok  6 tests\browser.spec.mjs:141:3 › guided progression Paladin (2.8s)
+  ok  5 tests\browser.spec.mjs:141:3 › guided progression Rogue (3.4s)
+  ok  7 tests\browser.spec.mjs:141:3 › guided progression Ranger (2.9s)
+  ok  9 tests\browser.spec.mjs:141:3 › guided progression Bard (4.2s)
+  ok 10 tests\browser.spec.mjs:141:3 › guided progression Cleric (3.9s)
+  ok  8 tests\browser.spec.mjs:141:3 › guided progression Wizard (6.6s)
+  ok 11 tests\browser.spec.mjs:141:3 › guided progression Druid (4.4s)
+  ok 12 tests\browser.spec.mjs:141:3 › guided progression Sorcerer (4.6s)
+  ok 13 tests\browser.spec.mjs:141:3 › guided progression Warlock (3.6s)
+  ok 16 tests\browser.spec.mjs:382:1 › Abjurer ward absorbs damage before temp and current HP (1.7s)
+  ok 14 tests\browser.spec.mjs:141:3 › guided progression Artificer (3.6s)
+  ok 17 tests\browser.spec.mjs:405:1 › Champion Assassin Berserker turn survives reload, surge, undo and a rest (2.2s)
+  ok 18 tests\browser.spec.mjs:418:1 › mobile Paladin Wizard ward and concentration workflow (1.8s)
+  ok 15 tests\browser.spec.mjs:216:1 › multiclass prerequisites, mixed dice, caster and pact pools, rest and reload (5.3s)
+  ok 19 tests\browser.spec.mjs:481:1 › Warlock learns invocations, applies temporary HP and tracks pact attacks through reload (3.0s)
+
+  19 passed (25.0s)

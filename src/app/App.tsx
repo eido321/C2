@@ -1,3 +1,4 @@
+import {Account,Login,request,sessionInfo,type Session} from './Account';
 import React, { useState, useEffect } from 'react';
 import { Character, INITIAL_CHARACTER } from '@/types';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -6,42 +7,129 @@ import { CharacterCreationWizard } from '@/components/creation/CharacterCreation
 import { cn } from '@/lib/utils';
 import { exportCharacterPDF } from '@/lib/exportCharacterPDF';
 import { exportCharacterJSON } from '@/lib/exportCharacterJSON';
-import { migrateCharacterTabDefaults, migrateWeaponAttackAbility } from '@/lib/characterMigration';
+import { downloadRoster, preference, readRoster, remember, rosterKey, saveRoster } from '@/lib/roster';
 
 export default function App() {
-  const [characters, setCharacters] = useState<Character[]>(() => {
-    const saved = localStorage.getItem('mythic_characters');
-    if (!saved) return [INITIAL_CHARACTER];
-    const parsed: Character[] = JSON.parse(saved);
-    return parsed.map((ch) => migrateWeaponAttackAbility(migrateCharacterTabDefaults(ch)));
-  });
-  
-  const [activeId, setActiveId] = useState<string>(() => {
-    const saved = localStorage.getItem('mythic_active_id');
-    return saved || (characters[0]?.id || '');
+  const [session,setSession]=useState<Session|null>(null);
+  useEffect(()=>{
+    let live=true;
+    sessionInfo().then(v=>{if(live)setSession(v)}).catch(()=>{if(live)setSession({account:null,unavailable:true})});
+    return ()=>{live=false};
+  },[]);
+  useEffect(()=>{
+    if(!session?.account)return;
+    let live=true;
+    const check=async()=>{
+      if(document.hidden)return;
+      try{
+        const result=await request('check',{session:session.session});
+        if(live && result.valid===false)setSession({account:null,configured:true,clientId:session.clientId});
+      }catch{/* A transient outage shouldn't discard in-progress edits. */}
+    };
+    const restore=(e:PageTransitionEvent)=>{if(e.persisted)void check()};
+    document.addEventListener('visibilitychange',check);
+    window.addEventListener('pageshow',restore);
+    const timer=setInterval(check,120000);
+    return ()=>{live=false;clearInterval(timer);document.removeEventListener('visibilitychange',check);window.removeEventListener('pageshow',restore)};
+  },[session]);
+  if(!session?.account || !session.session || !Array.isArray(session.characters))return <Login session={session}/>;
+  return <Sheet session={session}/>;
+}
+
+export function Sheet({session}:{session:Session}){
+  const online=!!session.account;
+  const [initial] = useState(()=>online?{list:session.characters!,raw:null,error:''}:readRoster());
+  const [accountOpen,setAccountOpen]=useState(false);
+  const [pending,setPending]=useState(false);
+  const revision=React.useRef(session.revision??0);
+  const queued=React.useRef<Character[]|null>(null);
+  const saving=React.useRef(false);
+  const paused=React.useRef(false);
+  const activeKey=online?'c2_active_'+session.session:'mythic_active_id';
+  const [characters, setCharacters] = useState(initial.list);
+  const [problem, setProblem] = useState(initial.error);
+  const [deleted, setDeleted] = useState<Character | null>(null);
+  const snapshot = React.useRef(initial.raw);
+  const [activeId, setActiveId] = useState(() => {
+    const saved = preference(activeKey);
+    return characters.find(c => c.id === saved)?.id ?? characters[0]?.id ?? '';
   });
 
   const [isMinimized, setIsMinimized] = useState(true);
   const [showWizard, setShowWizard] = useState(false);
 
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem('mythic_dark_mode') === 'true';
+    return preference('mythic_dark_mode') === 'true';
   });
 
   const [accentColor, setAccentColor] = useState<string>(() => {
-    return localStorage.getItem('mythic_accent_color') || '#2563eb';
+    return preference('mythic_accent_color') || '#2563eb';
   });
 
+  const flush=React.useCallback(async()=>{
+    if(saving.current||!queued.current)return;
+    saving.current=true;
+    try{
+      while(queued.current){
+        const rows=queued.current;
+        const saved=await request('save',{characters:rows,session:session.session,revision:revision.current});
+        revision.current=saved.revision;
+        if(queued.current===rows)queued.current=null;
+      }
+      setPending(false);setProblem('');paused.current=false;
+    }catch(error){
+      paused.current=true;
+      setProblem(error instanceof Error?error.message:'Database save failed.');
+    }finally{saving.current=false}
+  },[session]);
+  React.useLayoutEffect(()=>{
+    if(!online||characters===initial.list)return;
+    queued.current=characters;setPending(true);
+    if(paused.current)return;
+    const timer=setTimeout(()=>void flush(),300);
+    return ()=>clearTimeout(timer);
+  },[characters,initial,online,flush]);
+  useEffect(()=>{
+    const leave=(e:BeforeUnloadEvent)=>{if(queued.current){e.preventDefault();e.returnValue=true}};
+    const hide=()=>{if(document.hidden&&!paused.current)void flush()};
+    const change=()=>{
+      if(!queued.current&&!problem)location.reload();
+      else {setAccountOpen(false);setProblem('The account changed in another tab. Download your edits before reloading.')}
+    };
+    const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('c2-account-change'):null;
+    channel?.addEventListener('message',change);
+    window.addEventListener('beforeunload',leave);
+    document.addEventListener('visibilitychange',hide);
+    return ()=>{channel?.close();window.removeEventListener('beforeunload',leave);document.removeEventListener('visibilitychange',hide)};
+  },[flush,problem]);
+  const persist = React.useCallback(() => {
+    if(online)return;
+    if (initial.error || characters === initial.list) return;
+    try {
+      snapshot.current = saveRoster(snapshot.current, characters);
+      setProblem('');
+    } catch (error) {
+      setProblem(error instanceof Error && error.message.startsWith('Characters changed')
+        ? error.message : 'Save failed. Check browser storage or download a backup before closing.');
+    }
+  }, [characters, initial]);
+  React.useLayoutEffect(persist, [persist]);
   useEffect(() => {
-    localStorage.setItem('mythic_characters', JSON.stringify(characters));
-  }, [characters]);
+    if(online)return;
+    const changed = (e: StorageEvent) => {
+      if ((e.key === rosterKey || e.key === null) && e.newValue !== snapshot.current)
+        setProblem('Storage changed in another tab. Reload before editing.');
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem('mythic_active_id', activeId);
+    if (!initial.error) remember(activeKey, activeId);
   }, [activeId]);
 
   useEffect(() => {
-    localStorage.setItem('mythic_dark_mode', String(darkMode));
+    remember('mythic_dark_mode', String(darkMode));
     if (darkMode) {
       document.documentElement.classList.add('dark');
     } else {
@@ -50,7 +138,7 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
-    localStorage.setItem('mythic_accent_color', accentColor);
+    remember('mythic_accent_color', accentColor);
     document.documentElement.style.setProperty('--color-accent', accentColor);
   }, [accentColor]);
 
@@ -82,6 +170,9 @@ export default function App() {
   };
 
   const handleDelete = (id: string) => {
+    const target = characters.find(c => c.id === id);
+    if (!target || !window.confirm('Delete ' + target.name + (online?' from this account?':' from this browser?'))) return;
+    setDeleted(target);
     const remaining = characters.filter(c => c.id !== id);
     setCharacters(remaining);
     if (activeId === id) setActiveId(remaining[0]?.id ?? '');
@@ -95,7 +186,7 @@ export default function App() {
     try {
       await exportCharacterPDF(activeCharacter);
     } catch (error) {
-      console.error('PDF export failed:', error);
+      window.alert('PDF export failed. Try a JSON backup instead.');
     } finally {
       setExporting(false);
     }
@@ -111,11 +202,29 @@ export default function App() {
       "min-h-screen bg-bg transition-all duration-300",
       isMinimized ? "pl-16" : "pl-64"
     )}>
-      <Sidebar
+      {problem && <div role="alert" className="sticky top-0 z-[500] p-3 bg-red-900 text-white">
+        {problem} Autosave paused.
+        {!initial.error && <button className="underline mx-3" onClick={online?()=>void flush():persist}>Retry</button>}
+        {(!initial.error || initial.raw !== null) && <button className="underline mx-3" onClick={() => downloadRoster(initial.error ? initial.raw! : JSON.stringify(characters))}>Download roster</button>}
+        <button className="underline" onClick={() => { if (confirm('Reload and discard any unsaved edits?')) {queued.current=null;location.reload();} }}>Reload</button>
+      </div>}
+      {deleted && <div role="status" className="p-3 bg-surface">
+        Deleted {deleted.name}. <button className="underline" onClick={() => {
+          setCharacters(prev => [...prev, deleted]); setActiveId(deleted.id); setDeleted(null);
+        }}>Undo deletion</button>
+      </div>}
+      {accountOpen&&<Account session={session} close={()=>setAccountOpen(false)} pending={pending||!!problem}
+        characters={characters} copy={rows=>{setCharacters([...characters,...rows]);if(!characters.length)setActiveId(rows[0].id)}}/>}
+      {online&&<div role="status" className="no-print bg-slate-900 px-3 py-1.5 text-xs text-white flex gap-3 justify-end">
+        <button className="truncate underline" onClick={()=>setAccountOpen(true)}>{session.account}</button>
+        <span className="shrink-0">{problem?'Unsaved':pending?'Saving…':'Saved'}</span>
+        {!characters.length&&preference(rosterKey)&&readRoster().list.length>0&&<button className="underline" onClick={()=>setAccountOpen(true)}>Copy local characters</button>}
+      </div>}
+      <Sidebar openAccount={()=>setAccountOpen(true)} signedIn={online} onUpdate={handleUpdate}
         characters={characters}
         activeId={activeId}
         onSelect={setActiveId}
-        onAdd={() => setShowWizard(true)}
+        onAdd={() => initial.error ? window.alert('Restore browser storage before adding characters.') : setShowWizard(true)}
         onDelete={handleDelete}
         onExportPdf={handleExportPdf}
         onExportJson={handleExportJson}
@@ -132,9 +241,9 @@ export default function App() {
         />
       )}
       
-      <main className="p-4 md:p-8">
+      <main className="p-2 sm:p-4 md:p-6">
         {activeCharacter ? (
-          <CharacterSheet
+          <CharacterSheet key={activeCharacter.id}
             character={activeCharacter}
             onUpdate={handleUpdate}
             darkMode={darkMode}
@@ -154,7 +263,7 @@ export default function App() {
       </main>
       
       {/* Footer / Credits */}
-      <footer className="max-w-5xl mx-auto px-8 pb-12 text-muted/20 text-[10px] uppercase font-bold tracking-widest text-center">
+      <footer className="max-w-5xl mx-auto px-8 pb-12 text-muted text-[10px] uppercase font-bold tracking-widest text-center">
         C2 &copy; 2026 • Designed for the Bold
       </footer>
     </div>

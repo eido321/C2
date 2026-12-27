@@ -27,7 +27,7 @@ export const ABILITIES = [
 
 /** PHB 2024 subclass names — aligned with docs/rules_copypaste.md (see tools/sync_subclass_features_from_rules.py). */
 export const SUBCLASSES: Record<string, string[]> = {
-  Artificer: ['Alchemist', 'Armorer', 'Artillerist', 'Battle Smith'],
+  Artificer: ['Alchemist', 'Armorer', 'Artillerist', 'Battle Smith', 'Cartographer'],
   Barbarian: ['Path of the Berserker', 'Path of the Wild Heart', 'Path of the World Tree', 'Path of the Zealot'],
   Bard: ['College of Dance', 'College of Glamour', 'College of Lore', 'College of Valor'],
   /** Core 2024 PHB domains plus Nature Domain (legacy PHB subclass; not in rules_copypaste.md). */
@@ -73,7 +73,8 @@ export const SPELL_SLOT_TRACKER_MAX: Record<number, number> = {
   9: 1,
 };
 
-export function maxSpellSlotTrackerSlots(level: number): number {
+export function maxSpellSlotTrackerSlots(level: number, cls?: string): number {
+  if (cls === 'Warlock' && level === 5) return 4;
   return SPELL_SLOT_TRACKER_MAX[level] ?? 4;
 }
 

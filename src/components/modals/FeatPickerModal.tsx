@@ -1,3 +1,5 @@
+import {referenceUrl,featLookup,normalizeName} from '@/lib/reference';
+import { useDialog } from '@/lib/useDialog';
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Plus, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -46,6 +48,7 @@ function matchesFeatureSearch(query: string, f: FeatTemplate): boolean {
 }
 
 interface FeatPickerModalProps {
+  unavailable?: (feat:FeatTemplate)=>string;
   defaultCategory?: FeatCategory;
   /**
    * Limits which categories appear (e.g. class feature summaries vs feats/traits).
@@ -75,6 +78,7 @@ const CATEGORY_COLORS: Record<FeatCategory, string> = {
 };
 
 export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
+  unavailable,
   defaultCategory,
   allowedCategories,
   characterClass,
@@ -82,6 +86,7 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
   onClose,
   stackZClassName = 'z-[200]',
 }) => {
+  const dialog=useDialog(onClose);
   const catalog = useMemo(() => {
     if (!allowedCategories?.length) return FEAT_LIST;
     const allow = new Set(allowedCategories);
@@ -218,7 +223,7 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
     !!selected && selected.category === 'Feat' && selected.name.trim() === 'Crafter';
 
   return (
-    <div className={cn('fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4', stackZClassName)}>
+    <div {...dialog} aria-label="Feat library" className={cn('fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4', stackZClassName)}>
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
 
         {/* Header */}
@@ -232,7 +237,7 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
               <p className="text-[11px] text-slate-400 font-medium">2024 PHB — class & subclass features, feats, species traits</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+          <button aria-label="Close Feat library" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
             <X size={20} />
           </button>
         </div>
@@ -401,9 +406,9 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="flex flex-1 min-h-0">
+        <div className="grid grid-rows-2 sm:flex flex-1 min-h-0">
           {/* List */}
-          <div className="w-1/2 border-r border-slate-100 overflow-y-auto">
+          <div className="w-full sm:w-1/2 border-r border-slate-100 overflow-y-auto">
             {filtered.length === 0 ? (
               <div className="text-center py-16 text-slate-400 text-sm italic">No features found</div>
             ) : (
@@ -451,7 +456,7 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
           </div>
 
           {/* Detail panel */}
-          <div className="w-1/2 overflow-y-auto">
+          <div className="w-full sm:w-1/2 overflow-y-auto">
             {selected ? (
               <div className="p-6 space-y-4">
                 <div>
@@ -477,7 +482,8 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
 
                 <div>
                   <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2">Description</div>
-                  <p className="text-sm text-slate-600 leading-relaxed">{selected.description}</p>
+                  {unavailable?.(selected) && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{unavailable(selected)}</p>}
+                  {selected.category==='Feat' && featLookup.has(normalizeName(selected.name)) && <a className="text-xs underline text-accent" target="_blank" rel="noreferrer" href={referenceUrl('feat',selected.name)}>Read on AideDD ↗</a>}<p className="text-sm text-slate-600 whitespace-pre-line leading-relaxed">{selected.description}</p>
                 </div>
 
                 {choiceRule && (
@@ -575,7 +581,7 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (!selected) return;
+                    if (!selected || unavailable?.(selected)) return;
                     if (choiceRule && !libraryChoiceOptionId) return;
                     if (selectedIsCrafterFeat && crafterFastCraftingTools.length < 3) return;
 
@@ -603,7 +609,7 @@ export const FeatPickerModal: React.FC<FeatPickerModalProps> = ({
                     onClose();
                   }}
                   disabled={
-                    !selected ||
+                    !selected || !!unavailable?.(selected) ||
                     (!!choiceRule && !libraryChoiceOptionId) ||
                     (selectedIsCrafterFeat && crafterFastCraftingTools.length < 3)
                   }

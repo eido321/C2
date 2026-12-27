@@ -1,0 +1,67 @@
+
+> react-example@0.0.0 test
+> tsx --test tests/*.test.ts
+
+✔ Champion / Assassin / Berserker · critical dice, flat damage and first-hit gates through Action Surge (2.6685ms)
+✔ Paladin / Warlock / Sorcerer · critical undead smite, Pact vs shared slot recovery, free cast and miss (1.2263ms)
+✔ Abjurer / Ancients / Fighter · resistance, vulnerability, ward, temporary HP, aura, exhaustion and concentration (0.68ms)
+✔ Rage suppresses concentration and smite, respects armor, ends on idle turns, restores one charge on short rest (0.3704ms)
+✔ Relentless Rage DC escalates and resets, Undying Sentinel cannot prevent massive damage (0.4364ms)
+✔ Hunter / Rogue / Champion · disadvantage, injury, per-turn limits, round-trip and lost actions (1.222ms)
+✔ Monk / Rogue / Wild Heart · shared reaction, armor, Evasion and Bear exclusions (0.2813ms)
+✔ Dragon and Sea forms consume Wild Shape, grant level-dependent defenses and improve concentration (0.2907ms)
+✔ Gloom Stalker / Champion · optional damage consumes one use only on a hit (0.3672ms)
+✔ incapacitation stops concentration, form and ordinary Rage without reviving them on removal (0.3434ms)
+✔ Warlock choices gate dependencies and cantrip benefits by class level (0.3921ms)
+✔ Blade attacks do not stack, critical double smite costs two slots, riders reset next turn (0.6937ms)
+✔ Origin feats, armor, luck, concentration advantage and long rests (0.5933ms)
+✔ every two-class split through level 20, slot pools and reversed order (18.3576ms)
+✔ all cross-class specialist pairs at 3+3, 5+5, 11+9 and 9+11 (48.5135ms)
+✔ 2025 Artificer advancement, training, legacy conversion and specialist grants (1.727ms)
+✔ all terrains restore prior spell states and keep another caster’s copies (0.3943ms)
+✔ Wild Shape cost, Natural Recovery limits, spent bits and rest refresh (0.4275ms)
+✔ conditional temporary HP, distinct psionic pools and nonstacking attacks (0.2486ms)
+✔ switching star map and Bard discoveries respects ownership, spell levels and class limits (0.5537ms)
+✔ ward before temporary HP, rest events and nonstacking defenses (0.4313ms)
+✔ 2024 corrections and multiline spell conditions (0.7824ms)
+✔ reference variants and feat prerequisites (0.3325ms)
+✔ SRD content is complete by heading and aligns with creature metadata (2.2546ms)
+✔ supplemental data covers every monster and marks unsupported items (1.1221ms)
+✔ Artificer • levels 1–20 (5.8522ms)
+✔ Barbarian • levels 1–20 (3.3301ms)
+✔ Bard • levels 1–20 (3.5252ms)
+✔ Cleric • levels 1–20 (3.5925ms)
+✔ Druid • levels 1–20 (2.9825ms)
+✔ Fighter • levels 1–20 (2.1091ms)
+✔ Monk • levels 1–20 (1.6748ms)
+✔ Paladin • levels 1–20 (2.6537ms)
+✔ Ranger • levels 1–20 (2.5954ms)
+✔ Rogue • levels 1–20 (2.4162ms)
+✔ Sorcerer • levels 1–20 (2.7425ms)
+✔ Warlock • levels 1–20 (1.915ms)
+✔ Wizard • levels 1–20 (1.8496ms)
+✔ independent slot boxes survive resync and Pact tier changes (0.1215ms)
+✔ CON, minimum roll, Tough, ability modifiers, overrides (0.1474ms)
+✔ legacy imports, corrupt fields, round trip (1.3845ms)
+✔ every spell resolves by canonical and legacy name (0.4091ms)
+✔ multiclass prerequisites, starting proficiencies and import invariants (3.4364ms)
+✔ shared caster levels round by class, single caster retains its own table, pact spending migrates (0.4434ms)
+✔ all PHB subclass unlocks, level 3–20 (2.5024ms)
+✔ all subclass grants map to spells and merge without duplication (3.7899ms)
+✔ third caster picks are based on subclass level (0.3499ms)
+✔ Wild Shape and Moon caps (0.2528ms)
+✔ rest, exhaustion and class recovery keep manual tracks intact (0.5688ms)
+✔ armor, shield, competing unarmored formulas, overrides and carrying (0.5599ms)
+✔ 38 weapon prices, weights, mastery and 13 armor entries (0.5776ms)
+✔ starting wealth and currency (0.5791ms)
+✔ 16 PHB backgrounds and species speed (6.0002ms)
+✔ feat gating and ability choices (0.4157ms)
+✔ multiclass orders preserve notes, bookmarks and class languages (0.1764ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 449.5349

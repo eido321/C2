@@ -219,8 +219,7 @@ export function computeAC(
 
   let ac = armor.acBase;
   if (armor.category === 'Shield') {
-    // Shields stack; treat as additive bonus on top of whatever worn armor gives
-    return ac; // caller adds to base
+    return 12 + dexMod; // A second shield cannot grant another bonus.
   }
   if (armor.dexBonus === 'full') ac += dexMod;
   if (armor.dexBonus === 'max2') ac += Math.min(dexMod, 2);

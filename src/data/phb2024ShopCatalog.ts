@@ -47,7 +47,7 @@ const WEAPONS: ShopItem[] = [
   item('w-light-crossbow', 'Light Crossbow', 'weapon', 2500, 5),
   item('w-shortbow', 'Shortbow', 'weapon', 2500, 2),
   item('w-sling', 'Sling', 'weapon', 10, 0),
-  item('w-battleaxe', 'Battleaxe', 'weapon', 1000, 7),
+  item('w-battleaxe', 'Battleaxe', 'weapon', 1000, 4),
   item('w-flail', 'Flail', 'weapon', 1000, 2),
   item('w-glaive', 'Glaive', 'weapon', 2000, 6),
   item('w-greataxe', 'Greataxe', 'weapon', 3000, 7),
@@ -71,7 +71,7 @@ const WEAPONS: ShopItem[] = [
   item('w-longbow', 'Longbow', 'weapon', 5000, 2),
   item('w-musket', 'Musket', 'weapon', 50000, 10),
   item('w-pistol', 'Pistol', 'weapon', 25000, 3),
-  item('w-net', 'Net', 'weapon', 100, 3),
+  item('w-net', 'Net', 'adventuring', 100, 3),
 ];
 
 /** Artisanâ€™s tools, other tools, gaming sets, instruments â€” PHB 2024 */

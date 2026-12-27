@@ -11,13 +11,14 @@
     <link rel="manifest" href="/favicon_io/site.webmanifest" />
     <!-- Apply saved theme preferences before first paint to prevent flash -->
     <script>
-      if (localStorage.getItem('mythic_dark_mode') === 'true') {
+      try { if (localStorage.getItem('mythic_dark_mode') === 'true') {
         document.documentElement.classList.add('dark');
       }
       var accent = localStorage.getItem('mythic_accent_color');
       if (accent) {
         document.documentElement.style.setProperty('--color-accent', accent);
       }
+      } catch { /* Storage may be disabled. */ }
     </script>
   </head>
   <body>

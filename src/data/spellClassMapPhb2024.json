@@ -72,7 +72,8 @@
   ],
   "Arcane Vigor": [
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Armor of Agathys": [
     "Warlock"
@@ -146,7 +147,8 @@
   ],
   "Bigby's Hand": [
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Blade Barrier": [
     "Cleric"
@@ -232,7 +234,8 @@
   "Circle of Power": [
     "Cleric",
     "Paladin",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Clairvoyance": [
     "Bard",
@@ -358,7 +361,8 @@
   ],
   "Create Food and Water": [
     "Cleric",
-    "Paladin"
+    "Paladin",
+    "Artificer"
   ],
   "Create or Destroy Water": [
     "Cleric",
@@ -406,7 +410,8 @@
     "Druid",
     "Ranger",
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Daylight": [
     "Cleric",
@@ -523,7 +528,8 @@
   ],
   "Dragon's Breath": [
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Drawmij's Instant Summons": [
     "Wizard"
@@ -547,12 +553,14 @@
   "Elementalism": [
     "Druid",
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Elemental Weapon": [
     "Druid",
     "Paladin",
-    "Ranger"
+    "Ranger",
+    "Artificer"
   ],
   "Enhance Ability": [
     "Bard",
@@ -567,7 +575,8 @@
     "Bard",
     "Druid",
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Ensnaring Strike": [
     "Ranger"
@@ -608,7 +617,8 @@
   ],
   "Faerie Fire": [
     "Bard",
-    "Druid"
+    "Druid",
+    "Artificer"
   ],
   "False Life": [
     "Sorcerer",
@@ -770,7 +780,8 @@
   "Glyph of Warding": [
     "Bard",
     "Cleric",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Goodberry": [
     "Druid",
@@ -807,7 +818,8 @@
   ],
   "Guidance": [
     "Cleric",
-    "Druid"
+    "Druid",
+    "Artificer"
   ],
   "Guiding Bolt": [
     "Cleric"
@@ -959,7 +971,8 @@
     "Wizard"
   ],
   "Leomund's Secret Chest": [
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Leomund's Tiny Hut": [
     "Bard",
@@ -982,7 +995,8 @@
     "Bard",
     "Cleric",
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Lightning Arrow": [
     "Ranger"
@@ -1045,7 +1059,8 @@
   ],
   "Magic Mouth": [
     "Bard",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Magic Weapon": [
     "Paladin",
@@ -1100,7 +1115,8 @@
     "Bard",
     "Druid",
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Meteor Swarm": [
     "Sorcerer",
@@ -1155,10 +1171,12 @@
     "Druid"
   ],
   "Mordenkainen's Faithful Hound": [
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Mordenkainen's Private Sanctum": [
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Mordenkainen's Sword": [
     "Bard",
@@ -1182,7 +1200,8 @@
     "Wizard"
   ],
   "Otiluke's Resilient Sphere": [
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Otto's Irresistible Dance": [
     "Bard",
@@ -1318,7 +1337,8 @@
   "Purify Food and Drink": [
     "Cleric",
     "Druid",
-    "Paladin"
+    "Paladin",
+    "Artificer"
   ],
   "Raise Dead": [
     "Bard",
@@ -1358,7 +1378,8 @@
   ],
   "Resistance": [
     "Cleric",
-    "Druid"
+    "Druid",
+    "Artificer"
   ],
   "Resurrection": [
     "Bard",
@@ -1377,7 +1398,8 @@
     "Artificer"
   ],
   "Rope Trick": [
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Sacred Flame": [
     "Cleric"
@@ -1480,7 +1502,8 @@
   ],
   "Spare the Dying": [
     "Cleric",
-    "Druid"
+    "Druid",
+    "Artificer"
   ],
   "Speak with Animals": [
     "Bard",
@@ -1565,7 +1588,8 @@
     "Paladin"
   ],
   "Summon Construct": [
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Summon Dragon": [
     "Wizard"
@@ -1650,14 +1674,16 @@
     "Cleric"
   ],
   "Thorn Whip": [
-    "Druid"
+    "Druid",
+    "Artificer"
   ],
   "Thunderclap": [
     "Bard",
     "Druid",
     "Sorcerer",
     "Warlock",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Thunderous Smite": [
     "Paladin"
@@ -1762,13 +1788,15 @@
     "Druid",
     "Ranger",
     "Sorcerer",
-    "Wizard"
+    "Wizard",
+    "Artificer"
   ],
   "Water Walk": [
     "Cleric",
     "Druid",
     "Ranger",
-    "Sorcerer"
+    "Sorcerer",
+    "Artificer"
   ],
   "Web": [
     "Sorcerer",
@@ -1812,5 +1840,12 @@
     "Bard",
     "Cleric",
     "Paladin"
+  ],
+  "Inflict Wounds": [
+    "Cleric"
+  ],
+  "Mordenkainen's Magnificent Mansion": [
+    "Bard",
+    "Wizard"
   ]
 }

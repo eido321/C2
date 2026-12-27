@@ -1,0 +1,60 @@
+
+> react-example@0.0.0 test
+> tsx --test tests/*.test.ts
+
+✔ Champion / Assassin / Berserker · critical dice, flat damage and first-hit gates through Action Surge (2.5821ms)
+✔ Paladin / Warlock / Sorcerer · critical undead smite, Pact vs shared slot recovery, free cast and miss (1.0809ms)
+✔ Abjurer / Ancients / Fighter · resistance, vulnerability, ward, temporary HP, aura, exhaustion and concentration (0.6242ms)
+✔ Rage suppresses concentration and smite, respects armor, ends on idle turns, restores one charge on short rest (0.3399ms)
+✔ Relentless Rage DC escalates and resets, Undying Sentinel cannot prevent massive damage (0.5682ms)
+✔ Hunter / Rogue / Champion · disadvantage, injury, per-turn limits, round-trip and lost actions (1.1133ms)
+✔ Monk / Rogue / Wild Heart · shared reaction, armor, Evasion and Bear exclusions (0.3234ms)
+✔ Dragon and Sea forms consume Wild Shape, grant level-dependent defenses and improve concentration (0.3252ms)
+✔ Gloom Stalker / Champion · optional damage consumes one use only on a hit (0.3415ms)
+✔ incapacitation stops concentration, form and ordinary Rage without reviving them on removal (0.6537ms)
+✔ every two-class split through level 20, slot pools and reversed order (21.0829ms)
+✔ all cross-class specialist pairs at 3+3, 5+5, 11+9 and 9+11 (50.6754ms)
+✔ 2025 Artificer advancement, training, legacy conversion and specialist grants (1.5151ms)
+✔ all terrains restore prior spell states and keep another caster’s copies (0.5569ms)
+✔ Wild Shape cost, Natural Recovery limits, spent bits and rest refresh (0.4803ms)
+✔ conditional temporary HP, distinct psionic pools and nonstacking attacks (0.3876ms)
+✔ switching star map and Bard discoveries respects ownership, spell levels and class limits (0.4848ms)
+✔ ward before temporary HP, rest events and nonstacking defenses (0.342ms)
+✔ Artificer • levels 1–20 (5.7028ms)
+✔ Barbarian • levels 1–20 (3.146ms)
+✔ Bard • levels 1–20 (2.627ms)
+✔ Cleric • levels 1–20 (4.4204ms)
+✔ Druid • levels 1–20 (3.0805ms)
+✔ Fighter • levels 1–20 (1.3699ms)
+✔ Monk • levels 1–20 (1.407ms)
+✔ Paladin • levels 1–20 (2.4185ms)
+✔ Ranger • levels 1–20 (2.3638ms)
+✔ Rogue • levels 1–20 (2.3123ms)
+✔ Sorcerer • levels 1–20 (2.8831ms)
+✔ Warlock • levels 1–20 (2.4366ms)
+✔ Wizard • levels 1–20 (1.9096ms)
+✔ independent slot boxes survive resync and Pact tier changes (0.1369ms)
+✔ CON, minimum roll, Tough, ability modifiers, overrides (0.1634ms)
+✔ legacy imports, corrupt fields, round trip (1.4464ms)
+✔ every spell resolves by canonical and legacy name (0.407ms)
+✔ multiclass prerequisites, starting proficiencies and import invariants (3.1754ms)
+✔ shared caster levels round by class, single caster retains its own table, pact spending migrates (0.3404ms)
+✔ all PHB subclass unlocks, level 3–20 (2.2929ms)
+✔ all subclass grants map to spells and merge without duplication (7.267ms)
+✔ third caster picks are based on subclass level (0.7815ms)
+✔ Wild Shape and Moon caps (0.2562ms)
+✔ rest, exhaustion and class recovery keep manual tracks intact (0.641ms)
+✔ armor, shield, competing unarmored formulas, overrides and carrying (0.2868ms)
+✔ 38 weapon prices, weights, mastery and 13 armor entries (0.3583ms)
+✔ starting wealth and currency (0.275ms)
+✔ 16 PHB backgrounds and species speed (6.4082ms)
+✔ feat gating and ability choices (0.3887ms)
+✔ multiclass orders preserve notes, bookmarks and class languages (0.1365ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 410.168

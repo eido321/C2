@@ -1,0 +1,68 @@
+
+> react-example@0.0.0 test
+> tsx --test tests/*.test.ts
+
+✔ Champion / Assassin / Berserker · critical dice, flat damage and first-hit gates through Action Surge (2.302ms)
+✔ Paladin / Warlock / Sorcerer · critical undead smite, Pact vs shared slot recovery, free cast and miss (1.2183ms)
+✔ Abjurer / Ancients / Fighter · resistance, vulnerability, ward, temporary HP, aura, exhaustion and concentration (0.7638ms)
+✔ Rage suppresses concentration and smite, respects armor, ends on idle turns, restores one charge on short rest (0.3857ms)
+✔ Relentless Rage DC escalates and resets, Undying Sentinel cannot prevent massive damage (0.3617ms)
+✔ Hunter / Rogue / Champion · disadvantage, injury, per-turn limits, round-trip and lost actions (1.1974ms)
+✔ Monk / Rogue / Wild Heart · shared reaction, armor, Evasion and Bear exclusions (0.3833ms)
+✔ Dragon and Sea forms consume Wild Shape, grant level-dependent defenses and improve concentration (0.3086ms)
+✔ Gloom Stalker / Champion · optional damage consumes one use only on a hit (0.3033ms)
+✔ incapacitation stops concentration, form and ordinary Rage without reviving them on removal (0.3531ms)
+✔ Warlock choices gate dependencies and cantrip benefits by class level (0.4643ms)
+✔ Blade attacks do not stack, critical double smite costs two slots, riders reset next turn (0.7441ms)
+✔ Origin feats, armor, luck, concentration advantage and long rests (0.6851ms)
+✔ single-class Warlock pays Eldritch Smite from the normal grid and restores it on short rest (0.2811ms)
+✔ every two-class split through level 20, slot pools and reversed order (18.1662ms)
+✔ all cross-class specialist pairs at 3+3, 5+5, 11+9 and 9+11 (44.6686ms)
+✔ 2025 Artificer advancement, training, legacy conversion and specialist grants (1.8926ms)
+✔ all terrains restore prior spell states and keep another caster’s copies (0.355ms)
+✔ Wild Shape cost, Natural Recovery limits, spent bits and rest refresh (0.6169ms)
+✔ conditional temporary HP, distinct psionic pools and nonstacking attacks (0.3276ms)
+✔ switching star map and Bard discoveries respects ownership, spell levels and class limits (0.4682ms)
+✔ ward before temporary HP, rest events and nonstacking defenses (0.5167ms)
+✔ 2024 corrections and multiline spell conditions (0.5488ms)
+✔ reference variants and feat prerequisites (0.2277ms)
+✔ SRD content is complete by heading and aligns with creature metadata (1.427ms)
+✔ supplemental data covers every monster and marks unsupported items (0.682ms)
+✔ Artificer • levels 1–20 (4.2536ms)
+✔ Barbarian • levels 1–20 (2.7253ms)
+✔ Bard • levels 1–20 (2.0783ms)
+✔ Cleric • levels 1–20 (2.6665ms)
+✔ Druid • levels 1–20 (2.0295ms)
+✔ Fighter • levels 1–20 (1.767ms)
+✔ Monk • levels 1–20 (2.0561ms)
+✔ Paladin • levels 1–20 (2.0793ms)
+✔ Ranger • levels 1–20 (2.173ms)
+✔ Rogue • levels 1–20 (1.9735ms)
+✔ Sorcerer • levels 1–20 (1.8555ms)
+✔ Warlock • levels 1–20 (2.0223ms)
+✔ Wizard • levels 1–20 (2.5399ms)
+✔ independent slot boxes survive resync and Pact tier changes (0.2036ms)
+✔ CON, minimum roll, Tough, ability modifiers, overrides (0.3053ms)
+✔ legacy imports, corrupt fields, round trip (1.9609ms)
+✔ every spell resolves by canonical and legacy name (0.3981ms)
+✔ multiclass prerequisites, starting proficiencies and import invariants (3.3853ms)
+✔ shared caster levels round by class, single caster retains its own table, pact spending migrates (0.568ms)
+✔ all PHB subclass unlocks, level 3–20 (3.1265ms)
+✔ all subclass grants map to spells and merge without duplication (5.3925ms)
+✔ third caster picks are based on subclass level (0.4964ms)
+✔ Wild Shape and Moon caps (0.3113ms)
+✔ rest, exhaustion and class recovery keep manual tracks intact (0.5364ms)
+✔ armor, shield, competing unarmored formulas, overrides and carrying (0.426ms)
+✔ 38 weapon prices, weights, mastery and 13 armor entries (0.6125ms)
+✔ starting wealth and currency (0.3393ms)
+✔ 16 PHB backgrounds and species speed (7.6584ms)
+✔ feat gating and ability choices (0.5336ms)
+✔ multiclass orders preserve notes, bookmarks and class languages (0.2183ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.3743

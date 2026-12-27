@@ -35,13 +35,7 @@ Imports use the `@/` alias → `src/` (see `vite.config.ts` and `tsconfig.json`)
    npm install
    ```
 
-2. Optional — Gemini features: create `.env.local` in the project root and set:
-
-   ```env
-   GEMINI_API_KEY=your_key_here
-   ```
-
-   Vite loads this via `vite.config.ts` for `process.env.GEMINI_API_KEY`.
+2. Local builds keep rules search on this device. Do not embed API keys in browser bundles. An optional public/sheet.pdf enables the fillable form. Without it, export generates a play reference.
 
 3. Optional — **Rules PDF** (sidebar “Rules” viewer): place your PDF as:
 

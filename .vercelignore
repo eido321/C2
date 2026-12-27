@@ -1,0 +1,14 @@
+C2-Whiteboard
+.env*
+.git
+docs
+audit
+tests
+tools
+test-results
+scripts
+*.pdf
+*.log
+node_modules
+dist
+README.md

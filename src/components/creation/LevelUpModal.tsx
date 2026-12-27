@@ -1,3 +1,14 @@
+import { hpIncrease, proficiencyAt } from '@/lib/progression';
+import { useDialog } from '@/lib/useDialog';
+import { specialistTraining } from '@/lib/conditional';
+import { advance, castingAbility, classPicks, diceLabel, pools, slotPlan, third, tracks, training, entrySkills } from '@/lib/classes';
+import { classDie } from '@/lib/progression';
+import { SPELL_LIST } from '@/data/spells';
+import { MUSICAL_INSTRUMENT_PHB_2024 } from '@/data/musicalInstruments';
+import { featBlock, featOptions } from '@/lib/featRules';
+import { recalculateAC } from '@/lib/defense';
+import { applyGrants, grantedNames } from '@/lib/grants';
+import { resources } from '@/lib/resources';
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -17,7 +28,7 @@ import {
 import { mergeClassAndSubclassLevelFeatures } from '@/data/subclassFeatures';
 import { FeatPickerModal } from '@/components/modals/FeatPickerModal';
 import type { FeatTemplate } from '@/data/feats';
-import { getLevelUpSpellPicks } from '@/data/spellLevelUp';
+
 import type { SpellTemplate } from '@/data/spells';
 
 function isSwappableClassCantrip(sp: Spell, cls: string): boolean {
@@ -41,7 +52,7 @@ function templateToSpellEntry(t: SpellTemplate, prepared: boolean): Spell {
   };
 }
 import { SpellPickerModal } from '@/components/modals/SpellPickerModal';
-import { resyncSpellSlotRows } from '@/lib/reconcileCharacterLevel';
+
 import {
   characterHasToughFeat,
   toughHpDeltaOnLevelUp,
@@ -75,24 +86,35 @@ interface ASIState {
 type ImprovementChoice = 'asi' | 'feat';
 
 interface Props {
+  target?: string;
   character: Character;
   onConfirm: (updated: Character) => void;
   onClose: () => void;
 }
 
-export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose }) => {
+export const LevelUpModal: React.FC<Props> = ({ character: original, target = original.class, onConfirm, onClose }) => {
+  const existing = tracks(original).find(t => t.name === target);
+  const character = { ...original, class:target, subclass:existing?.subclass ?? '' };
+  const classLevel = (existing?.level ?? 0) + 1;
+  const [skill,setSkill] = useState('');
+  const [order,setOrder] = useState('');
+  const [language,setLanguage] = useState('');
+  const needsOrder = !existing && ['Cleric','Druid'].includes(target);
+  const [instrument,setInstrument] = useState('');
+  const availableSkills = existing ? [] : entrySkills(original,target);
+  const instruments = MUSICAL_INSTRUMENT_PHB_2024.filter(i=>!original.toolProficiencies?.includes(i));
   const newLevel = character.level + 1;
-  const hitDie   = inferHitDie(character);
+  const hitDie   = original.classes || !existing ? classDie(target) : inferHitDie(character);
   const conMod   = getModifier(character.abilities.con);
   const maxRoll  = hitDieMax(hitDie);
-  const newProf  = PROF_BONUS[newLevel] ?? 2;
-  const oldProf  = PROF_BONUS[character.level] ?? 2;
+  const newProf  = proficiencyAt(character, newLevel);
+  const oldProf  = character.proficiencyBonus ?? PROF_BONUS[character.level] ?? 2;
   const profUp   = newProf > oldProf;
   /** Always show at subclass tier if the class has options — supports changing after level-down / re-level. */
   const needsSubclassStep =
-    newLevel === SUBCLASS_LEVEL && (SUBCLASSES[character.class]?.length ?? 0) > 0;
-  const needsASI      = isASILevel(character.class, newLevel);
-  const newSlots      = getSpellSlots(character.class, newLevel);
+    classLevel === SUBCLASS_LEVEL && (SUBCLASSES[character.class]?.length ?? 0) > 0;
+  const needsASI      = isASILevel(target, classLevel);
+
 
   const [stepIdx, setStepIdx] = useState(0);
 
@@ -101,6 +123,9 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   const [asi,       setAsi]       = useState<ASIState>({ mode: '+2+0', a: null, b: null });
   const [improvementChoice, setImprovementChoice] = useState<ImprovementChoice>('asi');
   const [featFromLibrary, setFeatFromLibrary] = useState<FeatTemplate | null>(null);
+  const [featAbility,setFeatAbility]=useState<Ability|null>(null);
+  const bonusOptions=featOptions(original,featFromLibrary);
+  const featBonus=improvementChoice==='feat' && bonusOptions.some(a=>a.id===featAbility) ? featAbility : null;
   const [customFeatName, setCustomFeatName] = useState('');
   const [customFeatDesc, setCustomFeatDesc] = useState('');
   const [featPickerOpen, setFeatPickerOpen] = useState(false);
@@ -117,19 +142,29 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   const [spellSwapOutId, setSpellSwapOutId] = useState<string | null>(null);
   const [spellSwapIn, setSpellSwapIn] = useState<SpellTemplate | null>(null);
 
+  const dialog = useDialog(onClose, spellPickOpen || featPickerOpen);
+  const committed = React.useRef(false);
   const effectiveSubclassForFeatures = useMemo(() => {
     if (needsSubclassStep) return subclass.trim();
     return (character.subclass || '').trim();
   }, [needsSubclassStep, subclass, character.subclass]);
 
+  const nextTracks = advance(original,target,effectiveSubclassForFeatures);
+  const currentTrack = nextTracks.find(t=>t.name===target)!;
+  const multi = nextTracks.length > 1;
+  const {slots:newSlots, pact} = slotPlan(nextTracks);
+  const wizardList = third(currentTrack);
+  const granted = grantedNames(currentTrack,original.land);
+  const dragonHP = currentTrack.subclass==='Draconic Sorcery' && classLevel>=3 ? (classLevel===3?3:1) : 0;
+  const mageHand = classLevel===3 && currentTrack.subclass==='Arcane Trickster';
   const features = useMemo(
     () =>
       mergeClassAndSubclassLevelFeatures(
         character.class,
-        newLevel,
+        classLevel,
         effectiveSubclassForFeatures || undefined,
       ),
-    [character.class, newLevel, effectiveSubclassForFeatures],
+    [character.class, classLevel, effectiveSubclassForFeatures],
   );
 
   const summaryFeatures = useMemo(() => {
@@ -145,10 +180,8 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
     return features;
   }, [features, needsASI, improvementChoice]);
 
-  const spellPicks = useMemo(
-    () => getLevelUpSpellPicks(character.class, character.level, newLevel),
-    [character.class, character.level, newLevel],
-  );
+  const spellPicks = {...classPicks(currentTrack)};
+  if(needsOrder && ['magician','thaumaturge'].includes(order)) spellPicks.cantrips++;
   const needsSpellStep =
     spellPicks.cantrips > 0 ||
     spellPicks.spells > 0 ||
@@ -170,7 +203,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
 
   // CON mod after applying ASI (ASI step comes before HP step, so this is live)
   const effectiveConMod = useMemo(() => {
-    let newCon = character.abilities.con;
+    let newCon = character.abilities.con + (featBonus==='con'?1:0);
     if (needsASI && improvementChoice === 'asi' && asi.a) {
       if (asi.mode === '+2+0' && asi.a === 'con') newCon = Math.min(20, newCon + 2);
       else if (asi.mode === '+1+1') {
@@ -179,12 +212,12 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
       }
     }
     return getModifier(newCon);
-  }, [character.abilities.con, needsASI, improvementChoice, asi]);
+  }, [character.abilities.con, needsASI, improvementChoice, asi, featBonus]);
 
   // Average HP gain using the effective (post-ASI) CON mod
   const effectiveAvgGain = useMemo(
-    () => Math.max(1, Math.ceil((maxRoll + 1) / 2) + effectiveConMod),
-    [maxRoll, effectiveConMod],
+    () => Math.max(1, Math.ceil((maxRoll + 1) / 2) + conMod),
+    [maxRoll, conMod],
   );
 
   // Retroactive HP from a CON ASI (+1 per level already attained, including this one)
@@ -204,14 +237,16 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
 
   // ── Validation ─────────────────────────────────────────────────────────────
   const canNext = (): boolean => {
+    if (newLevel > 20) return false;
     switch (currentStep) {
+      case 'features': return (!needsOrder || !!order) && (existing || target!=='Rogue' || !!language.trim()) && (!availableSkills.length || !!skill) && (existing || target !== 'Bard' || !instruments.length || !!instrument) ? true : false;
       case 'subclass': return subclass.trim().length > 0;
       case 'asi':
         if (improvementChoice === 'feat') {
-          return !!featFromLibrary || customFeatName.trim().length > 0;
+          return featFromLibrary ? !featBlock(original,featFromLibrary,newLevel) && (!bonusOptions.length || !!featBonus) : customFeatName.trim().length > 0;
         }
-        if (asi.mode === '+2+0') return !!asi.a;
-        return !!asi.a && !!asi.b && asi.a !== asi.b;
+        if (asi.mode === '+2+0') return !!asi.a && character.abilities[asi.a] <= 18;
+        return !!asi.a && !!asi.b && asi.a !== asi.b && character.abilities[asi.a] < 20 && character.abilities[asi.b] < 20;
       case 'spells':
         if (cantripSwapOutId && !cantripSwapIn) return false;
         if (spellSwapOutId && !spellSwapIn) return false;
@@ -221,7 +256,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         );
       case 'hp':
         if (usedAvg) return true;
-        return typeof hpRoll === 'number' && hpRoll >= 1 && hpRoll <= maxRoll;
+        return typeof hpRoll === 'number' && Number.isInteger(hpRoll) && hpRoll >= 1 && hpRoll <= maxRoll;
       default: return true;
     }
   };
@@ -232,7 +267,13 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   };
 
   // ── Build updated character ─────────────────────────────────────────────────
+  const dwarfHP = character.racialTraits?.some(t => t.name === 'Dwarven Toughness') ? 1 : 0;
+  const finalHPGain = hpIncrease(usedAvg ? Math.floor(maxRoll / 2) + 1 : Number(hpRoll),
+    conMod, effectiveConMod, newLevel, toughHpDelta) + dwarfHP + dragonHP;
+
   const applyLevelUp = () => {
+    if (committed.current || currentStep !== 'summary' || !canNext()) return;
+    committed.current = true;
     // Updated abilities from ASI first (needed to know final CON)
     const newAbilities = { ...character.abilities };
     if (needsASI && improvementChoice === 'asi' && asi.a) {
@@ -244,30 +285,18 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
       }
     }
 
-    // HP this level uses the effective (post-ASI) CON mod.
-    // Additionally, if CON mod increased, grant +1 HP retroactively for every
-    // level already attained (including this one) — PHB 2024 rule.
-    const gainedHP = usedAvg
-      ? effectiveAvgGain
-      : Math.max(1, (typeof hpRoll === 'number' ? hpRoll : 1) + effectiveConMod);
-    const totalHPGain = gainedHP + retroConBonus + toughHpDelta;
+    if (featBonus) newAbilities[featBonus] += 1;
+    const totalHPGain = finalHPGain;
 
-    // Full resync: Pact Magic replaces slot tier (e.g. Warlock L2→L3 drops 1st-level slots); partial merge left stale rows.
-    const currentSlots = resyncSpellSlotRows(
-      character.class,
-      newLevel,
-      character.spellcasting.slots,
-    );
-
-    // Update hit dice count
-    const newHDTotal = `${newLevel}${hitDie}`;
+    const {slots:currentSlots,pactSlots} = pools(original,nextTracks);
+    const newHDTotal = multi ? diceLabel(nextTracks) : newLevel + hitDie;
     const newHDRemaining = Math.min(character.hitDice.remaining + 1, newLevel);
 
     const resolvedSubclass =
       (needsSubclassStep ? subclass.trim() : (character.subclass || '').trim()) || undefined;
     const mergedForApply = mergeClassAndSubclassLevelFeatures(
       character.class,
-      newLevel,
+      classLevel,
       resolvedSubclass,
     );
 
@@ -309,16 +338,22 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         ? [
             ...levelUpCantripsPicked.map((t) => ({
               ...t,
+              castingClass: target,
               id: Math.random().toString(36).substr(2, 9),
-              prepared: spellPicks.mode !== 'spellbook',
+              prepared: true,
             })),
-            ...levelUpSpellsPicked.map((t) => ({
+            ...levelUpSpellsPicked.map((t,index) => ({
               ...t,
+              castingClass: target,
               id: Math.random().toString(36).substr(2, 9),
-              prepared: spellPicks.mode !== 'spellbook',
+              prepared: spellPicks.mode !== 'spellbook' || (classLevel === 1 && index < 4),
             })),
           ]
         : [];
+    if (mageHand && !character.spellcasting.spells.some(s=>s.name==='Mage Hand'&&(s.castingClass??original.class)===target&&!s.isFree)) {
+      const hand = SPELL_LIST.find(t=>t.name==='Mage Hand');
+      if (hand) newPickedSpellEntries.push({...templateToSpellEntry(hand,true),castingClass:target});
+    }
     const spellListChanged =
       needsSpellStep &&
       (swapCantripDone || swapSpellDone || newPickedSpellEntries.length > 0);
@@ -332,11 +367,11 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
       });
       if (swapCantripDone && cantripSwapIn) {
         const prev = character.spellcasting.spells.find((s) => s.id === cantripSwapOutId);
-        nextSpells = [...nextSpells, templateToSpellEntry(cantripSwapIn, prev?.prepared ?? true)];
+        nextSpells = [...nextSpells, {...templateToSpellEntry(cantripSwapIn, prev?.prepared ?? true), castingClass:target}];
       }
       if (swapSpellDone && spellSwapIn) {
         const prev = character.spellcasting.spells.find((s) => s.id === spellSwapOutId);
-        nextSpells = [...nextSpells, templateToSpellEntry(spellSwapIn, prev?.prepared ?? true)];
+        nextSpells = [...nextSpells, {...templateToSpellEntry(spellSwapIn, prev?.prepared ?? true), castingClass:target}];
       }
       nextSpells = [...nextSpells, ...newPickedSpellEntries];
     }
@@ -345,7 +380,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
     const incomingSubclassTrim = (needsSubclassStep ? subclass.trim() : prevSubclassTrim) || '';
     const subclassChoiceChanged =
       needsSubclassStep &&
-      newLevel === SUBCLASS_LEVEL &&
+      classLevel === SUBCLASS_LEVEL &&
       prevSubclassTrim.length > 0 &&
       incomingSubclassTrim.length > 0 &&
       prevSubclassTrim !== incomingSubclassTrim;
@@ -354,13 +389,12 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
     let classFeaturesBase: Feature[] = priorFeatures;
     if (subclassChoiceChanged) {
       classFeaturesBase = priorFeatures.filter((f) => f.source !== prevSubclassTrim);
-    } else {
-      classFeaturesBase = priorFeatures.filter((f) => f.acquiredAtLevel !== newLevel);
     }
 
     const newClassFeatures = [
       ...classFeaturesBase,
-      ...mergedRows.map((f) => ({
+      ...mergedRows.filter(f => !classFeaturesBase.some(old =>
+        old.name === f.name && old.acquiredAtLevel === newLevel)).map((f) => ({
         id: Math.random().toString(36).substr(2, 9),
         name: f.name,
         description: f.desc,
@@ -383,12 +417,21 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         : []),
     ];
 
-    onConfirm({
-      ...character,
+    const wasCaster = tracks(original).some(t=>third(t) || Object.keys(getSpellSlots(t.name,t.level)).length);
+    const firstCaster = !wasCaster && (wizardList || !!spellPicks.maxSpellLevel);
+    const updated: Character = {
+      ...original,
+      ...(!existing ? training(original,target,skill,instrument,order,language) : {}),
+      abilityUses:resources(original.abilityUses,nextTracks,newAbilities,original.attunedItems),
+      classes:multi ? nextTracks : undefined,
+      pactSlots,
+      diceSpent:multi ? original.diceSpent ?? { [classDie(original.class)]:Math.max(0,original.level-original.hitDice.remaining) } : undefined,
       level: newLevel,
-      subclass: needsSubclassStep ? subclass.trim() : character.subclass,
+      subclass: nextTracks[0].subclass,
       proficiencyBonus: newProf,
+      ac:recalculateAC(original,newAbilities,nextTracks),
       abilities: newAbilities,
+      proficiencies: featBonus && featFromLibrary?.name==='Resilient' ? [...original.proficiencies, featBonus] : original.proficiencies,
       hp: {
         max: character.hp.max + totalHPGain,
         current: character.hp.current + totalHPGain,
@@ -401,10 +444,12 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
       classFeatures: newClassFeatures,
       spellcasting: {
         ...character.spellcasting,
+        ability: firstCaster ? castingAbility(currentTrack) : character.spellcasting.ability,
         slots: currentSlots,
-        spells: spellListChanged ? nextSpells : character.spellcasting.spells,
+        spells: applyGrants(nextSpells,currentTrack,original.class,original.land,original.subclassSelections),
       },
-    });
+    };
+    onConfirm(target==='Artificer'&&classLevel===3?specialistTraining(updated,currentTrack.subclass):updated);
   };
 
   // ── UI building blocks ──────────────────────────────────────────────────────
@@ -461,6 +506,28 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         </div>
       )}
 
+      {!existing && <div className="text-sm space-y-2 rounded-lg bg-slate-50 p-3">
+        <strong>First {target} level · {hitDie}</strong>
+        <p>You keep your existing saves and equipment. Extra Attack does not stack. Choose one AC formula.</p>
+        {needsOrder && <label>{target==='Cleric'?'Divine':'Primal'} Order
+          <select className="block w-full bg-surface p-2" value={order} onChange={e=>{setOrder(e.target.value);setLevelUpCantripsPicked([])}}>
+            <option value="">Choose an order</option>
+            {target==='Cleric'?<><option value="protector">Protector · heavy armor and martial weapons</option><option value="thaumaturge">Thaumaturge · extra cantrip</option></>:<><option value="warden">Warden · medium armor and martial weapons</option><option value="magician">Magician · extra cantrip</option></>}
+          </select></label>}
+        {target==='Rogue' && <label>Additional language<input className="block w-full bg-surface p-2" value={language} onChange={e=>setLanguage(e.target.value)}/></label>}
+        {availableSkills.length>0 && <label>Skill proficiency
+          <select aria-label="New skill" className="block w-full bg-surface p-2" value={skill} onChange={e=>setSkill(e.target.value)}>
+            <option value="">Choose a skill</option>{availableSkills.map(s=><option key={s}>{s}</option>)}
+          </select>
+        </label>}
+        {target==='Bard' && instruments.length>0 && <label>Musical instrument
+          <select className="block w-full bg-surface p-2" value={instrument} onChange={e=>setInstrument(e.target.value)}>
+            <option value="">Choose an instrument</option>{instruments.map(s=><option key={s}>{s}</option>)}
+          </select>
+        </label>}
+      </div>}
+      {pact && <p className="text-sm">Separate Pact Magic slots · {Object.values(pact)[0]} at tier {Object.keys(pact)[0]}</p>}
+      {granted.length>0 && <p className="text-sm text-ink">Always prepared · {granted.join(', ')}. These spells do not count toward your class limit.</p>}
       {/* Spell slots update */}
       {Object.keys(newSlots).length > 0 && (
         <div className="p-3 bg-violet-50 border border-violet-200 rounded-xl">
@@ -480,7 +547,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
       {features.length > 0 ? (
         <div className="space-y-2">
           <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-            New Features at Level {newLevel}
+            New features · {target} {classLevel}
           </div>
           {features.map((f, i) => (
             <div
@@ -554,7 +621,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="font-black text-sm text-slate-800">{sc}</span>
+              <span className="font-black text-sm text-slate-800">{sc}{sc === 'Nature Domain' ? ' (legacy)' : ''}</span>
               {subclass === sc && <Check size={16} className="text-accent" />}
             </div>
           </button>
@@ -567,12 +634,10 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   const StepASI = (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-black text-slate-800">Ability scores or feat</h2>
+        <h2 className="text-lg font-black text-slate-800">{classLevel === 19 ? 'Epic Boon or another eligible feat' : 'Ability scores or feat'}</h2>
         <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-          At this level you can increase your ability scores <span className="font-bold">or</span> take a{' '}
-          <span className="font-bold">Feat</span> for which you qualify — same as the Player’s Handbook (
-          <span className="font-mono text-[10px]">public/rules.pdf</span>). Half-feats that grant +1 to an
-          ability still count as your feat; apply that +1 on your sheet after leveling if you pick one.
+          Choose an ability increase or a feat you qualify for. Check prerequisites before choosing.
+          Choose the listed ability bonus here. Record other special effects on the sheet.
         </p>
       </div>
 
@@ -636,7 +701,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
           <div className="grid grid-cols-3 gap-2">
             {ABILITIES.map((ab) => {
               const score = character.abilities[ab];
-              const isMaxed = score >= 20;
+              const isMaxed = score + (asi.mode === '+2+0' ? 2 : 1) > 20;
               const isA = asi.a === ab;
               const isB = asi.b === ab;
               const isSelected = isA || isB;
@@ -685,7 +750,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
                       </span>
                     )}
                   </div>
-                  {isMaxed && <div className="text-[9px] text-slate-400 mt-0.5">MAX</div>}
+                  {isMaxed && <div className="text-[9px] text-slate-400 mt-0.5">{score === 19 ? 'Use +1 / +1' : 'MAX'}</div>}
                 </button>
               );
             })}
@@ -704,7 +769,13 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
           {featFromLibrary && !customFeatName.trim() && (
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
               <div className="font-black text-slate-800 mb-1">{featFromLibrary.name}</div>
-              <p className="text-slate-500 line-clamp-4 whitespace-pre-wrap">{featFromLibrary.description}</p>
+              <p className="text-muted whitespace-pre-wrap">{featFromLibrary.description}</p>
+              {bonusOptions.length>0 && <label className="block py-2 text-sm">Ability increase (+1)
+                <select className="block w-full bg-surface border border-border p-2" value={featAbility??''}
+                  onChange={e=>setFeatAbility(e.target.value as Ability)}>
+                  <option value="">Choose an ability</option>
+                  {bonusOptions.map(a=><option key={a.id} value={a.id}>{a.label}</option>)}
+                </select></label>}
               <button
                 type="button"
                 onClick={() => setFeatFromLibrary(null)}
@@ -742,49 +813,56 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
 
   const excludedSpellNamesForPicker = useMemo(() => {
     const s = new Set<string>();
-    character.spellcasting.spells.forEach((x) => s.add(x.name));
+    granted.forEach(n=>s.add(n));
+    if (mageHand) s.add('Mage Hand');
+    character.spellcasting.spells.forEach(x => {
+      if ((x.castingClass ?? original.class) === target) s.add(x.name);
+    });
     levelUpCantripsPicked.forEach((x) => s.add(x.name));
     levelUpSpellsPicked.forEach((x) => s.add(x.name));
     return Array.from(s);
-  }, [character.spellcasting.spells, levelUpCantripsPicked, levelUpSpellsPicked]);
+  }, [character.spellcasting.spells, levelUpCantripsPicked, levelUpSpellsPicked,mageHand,target,original.class,granted.join('|')]);
 
   const swappableCantripsOnChar = useMemo(
     () =>
       character.spellcasting.spells.filter((s) =>
-        isSwappableClassCantrip(s, character.class),
+        (s.castingClass ?? original.class)===target && !s.grantSource && !(currentTrack.subclass==='Arcane Trickster' && s.name==='Mage Hand') &&
+        isSwappableClassCantrip(s, wizardList ? 'Wizard' : target),
       ),
-    [character.spellcasting.spells, character.class],
+    [character.spellcasting.spells, target, original.class, wizardList],
   );
 
   const swappableLeveledOnChar = useMemo(
     () =>
       character.spellcasting.spells.filter((s) =>
-        isSwappableClassLeveled(s, character.class),
+        (s.castingClass ?? original.class)===target && !s.grantSource && isSwappableClassLeveled(s, wizardList ? 'Wizard' : target),
       ),
-    [character.spellcasting.spells, character.class],
+    [character.spellcasting.spells, target, original.class, wizardList],
   );
 
   const swapCantripExcludeNames = useMemo(() => {
     const s = new Set<string>();
+    granted.forEach(n=>s.add(n));
     for (const sp of character.spellcasting.spells) {
       if (sp.level !== 0) continue;
-      if (sp.id === cantripSwapOutId) continue;
+      if ((sp.castingClass??original.class)!==target) continue;
       s.add(sp.name);
     }
     for (const t of levelUpCantripsPicked) s.add(t.name);
     return Array.from(s);
-  }, [character.spellcasting.spells, cantripSwapOutId, levelUpCantripsPicked]);
+  }, [character.spellcasting.spells, cantripSwapOutId, levelUpCantripsPicked, target, original.class, granted.join()]);
 
   const swapSpellExcludeNames = useMemo(() => {
     const s = new Set<string>();
+    granted.forEach(n=>s.add(n));
     for (const sp of character.spellcasting.spells) {
       if (sp.level === 0) continue;
-      if (sp.id === spellSwapOutId) continue;
+      if ((sp.castingClass??original.class)!==target) continue;
       s.add(sp.name);
     }
     for (const t of levelUpSpellsPicked) s.add(t.name);
     return Array.from(s);
-  }, [character.spellcasting.spells, spellSwapOutId, levelUpSpellsPicked]);
+  }, [character.spellcasting.spells, spellSwapOutId, levelUpSpellsPicked, target, original.class, granted.join()]);
 
   const spellPickerExcludeNames = useMemo(() => {
     if (spellPickPurpose === 'swapCantripIn') return swapCantripExcludeNames;
@@ -801,8 +879,8 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   const spellPickerLockClass = useMemo(() => {
     if (spellPickPurpose === 'swapCantripIn' && character.class === 'Ranger') return 'Druid';
     if (spellPickPurpose === 'swapCantripIn' && character.class === 'Paladin') return 'Cleric';
-    return character.class;
-  }, [spellPickPurpose, character.class]);
+    return wizardList ? 'Wizard' : target;
+  }, [spellPickPurpose, target, wizardList]);
 
   const leveledSpellRestrictLevels =
     spellPicks.maxSpellLevel >= 1
@@ -835,7 +913,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   const StepSpells = (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-black text-slate-800">Spells for level {newLevel}</h2>
+        <h2 className="text-lg font-black text-slate-800">Spells · {target} {classLevel}</h2>
         <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{spellPicks.blurb}</p>
         <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
           The spell library closes after you add each spell so you can confirm your list here. Use{' '}
@@ -887,7 +965,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         <div className="p-3 rounded-xl border border-indigo-100 bg-indigo-50/40 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] font-black uppercase tracking-widest text-indigo-800">
-              {spellPicks.mode === 'spellbook' ? 'Spellbook' : spellPicks.mode === 'prepared' ? 'Spells to add' : 'Spells known'} (
+              {spellPicks.mode === 'spellbook' ? 'Spellbook' : spellPicks.mode === 'prepared' ? 'Spells to add' : 'Prepared spells'} (
               {levelUpSpellsPicked.length}/{spellPicks.spells})
             </span>
             <button
@@ -1056,11 +1134,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   );
 
   // ── STEP: HP ───────────────────────────────────────────────────────────────
-  const resolvedRoll = usedAvg
-    ? effectiveAvgGain
-    : (typeof hpRoll === 'number' ? Math.max(1, hpRoll + effectiveConMod) : null);
-  const resolvedTotal =
-    resolvedRoll !== null ? resolvedRoll + retroConBonus + toughHpDelta : null;
+  const resolvedTotal = usedAvg || (Number.isInteger(hpRoll) && Number(hpRoll) >= 1 && Number(hpRoll) <= maxRoll) ? finalHPGain : null;
 
   const StepHP = (
     <div className="space-y-5">
@@ -1080,11 +1154,11 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         </div>
         <div className="text-4xl text-slate-300">+</div>
         <div className="text-center">
-          <div className={cn('text-5xl font-black', effectiveConMod >= 0 ? 'text-emerald-600' : 'text-red-500')}>
-            {effectiveConMod >= 0 ? `+${effectiveConMod}` : effectiveConMod}
+          <div className={cn('text-5xl font-black', conMod >= 0 ? 'text-emerald-600' : 'text-red-500')}>
+            {conMod >= 0 ? `+${conMod}` : conMod}
           </div>
           <div className="text-[10px] font-black uppercase text-slate-400 mt-1">
-            CON mod{retroConBonus > 0 ? ' (boosted)' : ''}
+            CON before improvement
           </div>
         </div>
       </div>
@@ -1097,6 +1171,8 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         </div>
       )}
 
+      {dragonHP>0 && <p className="text-sm">Draconic Resilience +{dragonHP} HP</p>}
+      {dwarfHP > 0 && <p className="text-sm">Dwarven Toughness +1 HP</p>}
       {toughHpDelta > 0 && (
         <div className="flex items-center gap-2 p-3 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-800">
           <span className="font-black text-sm">+{toughHpDelta}</span>
@@ -1110,7 +1186,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
           Your Rolled Result (1–{maxRoll})
         </label>
         <div className="flex gap-3">
-          <input
+          <input aria-label="Hit die roll"
             type="number"
             min={1}
             max={maxRoll}
@@ -1118,7 +1194,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
             onChange={e => {
               setUsedAvg(false);
               const v = Number(e.target.value);
-              setHpRoll(isNaN(v) ? '' : Math.max(1, Math.min(maxRoll, v)));
+              setHpRoll(e.target.value === '' ? '' : v);
             }}
             placeholder={`1 – ${maxRoll}`}
             className={cn(
@@ -1151,7 +1227,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
               {character.hp.max} → {character.hp.max + resolvedTotal} max HP
               {usedAvg
                 ? ` (average${retroConBonus > 0 ? ` + ${retroConBonus} retro` : ''})`
-                : ` (rolled ${hpRoll} + CON ${effectiveConMod >= 0 ? '+' : ''}${effectiveConMod}${retroConBonus > 0 ? ` + ${retroConBonus} retro` : ''})`}
+                : ` (rolled ${hpRoll} + CON ${conMod >= 0 ? '+' : ''}${conMod}${retroConBonus > 0 ? ` + ${retroConBonus} retro` : ''})`}
             </div>
           </div>
         </div>
@@ -1160,12 +1236,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
   );
 
   // ── STEP: Summary ──────────────────────────────────────────────────────────
-  const finalHPGain =
-    (usedAvg
-      ? effectiveAvgGain
-      : Math.max(1, (typeof hpRoll === 'number' ? hpRoll : 1) + effectiveConMod)) +
-    retroConBonus +
-    toughHpDelta;
+
 
   const StepSummary = (
     <div className="space-y-4">
@@ -1173,7 +1244,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         <div className="text-4xl mb-2">🎉</div>
         <h2 className="text-xl font-black text-slate-800">{character.name}</h2>
         <div className="text-accent font-black text-base">
-          {character.class} — Level {newLevel}
+          {nextTracks.map(t=>t.name+' '+t.level).join(' / ')}
         </div>
       </div>
 
@@ -1181,7 +1252,10 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
         <div className="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-1.5">
           <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Changes</div>
           {[
-            { l: 'New Level', v: String(newLevel) },
+            { l: 'Level', v: character.level + ' → ' + newLevel },
+            { l: 'Hit Dice', v: character.hitDice.total + ' → ' + (multi ? diceLabel(nextTracks) : newLevel + hitDie) },
+            ...Object.entries(newSlots).filter(([tier, count]) => character.spellcasting.slots[Number(tier)]?.total !== count)
+              .map(([tier, count]) => ({ l: 'Tier ' + tier + ' slots', v: (character.spellcasting.slots[Number(tier)]?.total ?? 0) + ' → ' + count })),
             { l: 'HP Gain', v: `+${finalHPGain}`, sub: `${character.hp.max} → ${character.hp.max + finalHPGain}` },
             profUp && { l: 'Prof. Bonus', v: `+${newProf}`, sub: `was +${oldProf}` },
             needsSubclassStep && subclass && { l: 'Subclass', v: subclass },
@@ -1212,7 +1286,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
             <div className="flex justify-between items-start text-xs">
               <span className="text-slate-500">Feat</span>
               <span className="font-black text-violet-700 text-right max-w-[60%]">
-                {customFeatName.trim() || featFromLibrary?.name}
+                {customFeatName.trim() || featFromLibrary?.name}{featBonus && ' · '+AB_SHORT[featBonus]+' +1'}
               </span>
             </div>
           )}
@@ -1310,7 +1384,7 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
 
   return createPortal(
     <>
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div {...dialog} aria-label="Level up" className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
 
         {/* Header */}
@@ -1318,21 +1392,21 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
           <div className="flex items-center gap-2">
             <TrendingUp size={17} className="text-accent" />
             <span className="font-black text-slate-800 text-sm">
-              Level Up — {character.class} {newLevel}
+              Level up · {target} {classLevel}{multi ? ' · Total ' + newLevel : ''}
             </span>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
+          <button aria-label="Cancel level up" onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
             <X size={17} />
           </button>
         </div>
 
         {/* Progress */}
-        <div className="flex gap-1 px-6 pt-3 shrink-0">
+        <div className="flex flex-wrap gap-1 px-4 pt-3 shrink-0">
           {steps.map((s, i) => renderStepBadge(s, i))}
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div key={currentStep} aria-live="polite" className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
           {stepContent[currentStep]}
         </div>
 
@@ -1363,10 +1437,11 @@ export const LevelUpModal: React.FC<Props> = ({ character, onConfirm, onClose })
     </div>
     {featPickerOpen && (
       <FeatPickerModal
-        defaultCategory="Feat"
+        unavailable={f=>featBlock(original,f,newLevel)} defaultCategory="Feat"
         allowedCategories={['Feat']}
         stackZClassName="z-[350]"
         onAdd={(f) => {
+          setFeatAbility(null);
           setFeatFromLibrary(f);
           setCustomFeatName('');
           setCustomFeatDesc('');

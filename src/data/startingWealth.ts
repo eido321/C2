@@ -25,10 +25,10 @@ export function parseEquipmentCostGp(cost: string): number {
 /**
  * GP in the pouch when you take class starting equipment (2024 PHB option A for each class;
  * Fighter uses loadout A: Chain Mail… — 4 GP).
- * Artificer: not in the PHB PDF bundled with this app; left 0 until sourced.
+ * Artificer uses the 2025 Eberron starting package.
  */
 export const CLASS_PACK_EXTRA_GP: Record<string, number> = {
-  Artificer: 0,
+  Artificer: 16,
   Barbarian: 15,
   Bard: 19,
   Cleric: 7,
@@ -48,7 +48,7 @@ export const CLASS_PACK_EXTRA_GP: Record<string, number> = {
  * Empty string = no armor in kit / unarmored default.
  */
 export const CLASS_PACK_DEFAULT_ARMOR: Record<string, string> = {
-  Artificer: '',
+  Artificer: 'Studded Leather',
   Barbarian: '',
   Bard: 'Leather',
   Cleric: 'Chain Shirt',
@@ -67,7 +67,7 @@ export const CLASS_PACK_DEFAULT_ARMOR: Record<string, string> = {
  * Flat GP if you forgo class starting equipment and take gold instead (2024 PHB option B, or Fighter option C).
  */
 export const CLASS_GOLD_INSTEAD_GP: Record<string, number> = {
-  Artificer: 125, // not in bundled PHB PDF — typical 5d4×10 average; replace when sourced
+  Artificer: 150,
   Barbarian: 75,
   Bard: 90,
   Cleric: 110,

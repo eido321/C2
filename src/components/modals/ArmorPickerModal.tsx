@@ -1,8 +1,9 @@
+import { useDialog } from '@/lib/useDialog';
 import React, { useState } from 'react';
 import { X, Shield, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
-  ARMOR_LIST,
+  computeAC, ARMOR_LIST,
   ArmorTemplate,
   ArmorCategory,
   heavyArmorSpeedPenaltyFt,
@@ -10,6 +11,7 @@ import {
 } from '@/data/armor';
 
 interface ArmorPickerModalProps {
+  unarmored: (shield:boolean)=>number;
   equippedArmor: string;
   equippedShield: boolean;
   dexMod: number;
@@ -28,25 +30,18 @@ const CATEGORY_COLORS: Record<ArmorCategory, string> = {
   Shield: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
-function calcPreviewAC(armorName: string, hasShield: boolean, dexMod: number): number {
-  if (!armorName) return 10 + dexMod + (hasShield ? 2 : 0);
-  const armor = ARMOR_LIST.find((a) => a.name === armorName);
-  if (!armor || armor.category === 'Shield') return 10 + dexMod + (hasShield ? 2 : 0);
-  let ac = armor.acBase;
-  if (armor.dexBonus === 'full')  ac += dexMod;
-  if (armor.dexBonus === 'max2')  ac += Math.min(dexMod, 2);
-  if (hasShield) ac += 2;
-  return ac;
-}
+
 
 export const ArmorPickerModal: React.FC<ArmorPickerModalProps> = ({
-  equippedArmor,
+  unarmored, equippedArmor,
   equippedShield,
   dexMod,
   strScore,
   onConfirm,
   onClose,
 }) => {
+  const dialog=useDialog(onClose);
+  const calcPreviewAC = (name:string,shield:boolean,dex:number)=>name ? computeAC(name,shield,dex) : unarmored(shield);
   const [selectedArmor, setSelectedArmor] = useState<string>(equippedArmor);
   const [hasShield, setHasShield]         = useState<boolean>(equippedShield);
   const [hoveredArmor, setHoveredArmor]   = useState<ArmorTemplate | null>(null);
@@ -69,7 +64,7 @@ export const ArmorPickerModal: React.FC<ArmorPickerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div {...dialog} aria-label="Armor" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
 
         {/* Header */}
@@ -89,7 +84,7 @@ export const ArmorPickerModal: React.FC<ArmorPickerModalProps> = ({
               <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Calculated AC</div>
               <div className="text-3xl font-black text-accent leading-none">{previewAC}</div>
             </div>
-            <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+            <button aria-label="Close Armor" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
               <X size={20} />
             </button>
           </div>
@@ -144,10 +139,10 @@ export const ArmorPickerModal: React.FC<ArmorPickerModalProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <span className="font-bold text-sm text-slate-800">Unarmored</span>
-                  <div className="text-[11px] text-slate-400 mt-0.5">10 + Dex modifier{hasShield ? ' + 2 (shield)' : ''}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">Best available unarmored formula</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-lg font-black text-accent">{10 + dexMod + (hasShield ? 2 : 0)}</span>
+                  <span className="text-lg font-black text-accent">{unarmored(hasShield)}</span>
                   {selectedArmor === '' && <Check size={14} className="text-accent" />}
                 </div>
               </div>

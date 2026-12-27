@@ -28,7 +28,7 @@ export interface WildShapeBeast {
 
 export interface WildShapeRules {
   hasWildShape: boolean;
-  /** Maximum CR for beast form; Infinity at level 20 (Archdruid — any beast you have seen) */
+  /** Maximum CR for beast form */
   maxCr: number;
   allowSwim: boolean;
   allowFly: boolean;
@@ -44,16 +44,7 @@ export interface WildShapeRules {
 }
 
 function baseMaxCr(level: number): number {
-  if (level < 2) return 0;
-  if (level >= 20) return Infinity;
-  if (level >= 17) return 6;
-  if (level >= 15) return 5;
-  if (level >= 13) return 4;
-  if (level >= 11) return 3;
-  if (level >= 9) return 2;
-  if (level >= 7) return 1;
-  if (level >= 4) return 0.5;
-  return 0.25;
+  return level >= 8 ? 1 : level >= 4 ? 0.5 : level >= 2 ? 0.25 : 0;
 }
 
 function isCircleOfMoon(subclass: string): boolean {
@@ -79,13 +70,13 @@ export function getWildShapeRules(level: number, subclass: string): WildShapeRul
     const moonCr = Math.floor(level / 3);
     maxCr = Math.max(maxCr, moonCr);
   }
-  if (level >= 20) maxCr = Infinity;
+
 
   return {
     hasWildShape: level >= 2,
     maxCr,
-    allowSwim: level >= 4,
-    allowFly: level >= 7,
+    allowSwim: level >= 2,
+    allowFly: level >= 8,
     usesPerRest: wildShapeUsesPerRest(level),
     hasArchdruid: level >= 20,
     isMoon: moon,

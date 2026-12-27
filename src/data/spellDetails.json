@@ -1,0 +1,1957 @@
+{
+  "Acid Splash": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Aid": {
+    "school": "Abjuration",
+    "components": "V, S, M (a strip of white cloth)",
+    "range": "30 feet"
+  },
+  "Alarm": {
+    "school": "Abjuration",
+    "components": "V, S, M (a bell and silver wire)",
+    "range": "30 feet"
+  },
+  "Alter Self": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Animal Friendship": {
+    "school": "Enchantment",
+    "components": "V, S, M (a morsel of food)",
+    "range": "30 feet"
+  },
+  "Animal Messenger": {
+    "school": "Enchantment",
+    "components": "V, S, M (a morsel of food)",
+    "range": "30 feet"
+  },
+  "Animal Shapes": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Animate Dead": {
+    "school": "Necromancy",
+    "components": "V, S, M (a drop of blood, a piece of flesh, and a pinch of bone dust)",
+    "range": "10 feet"
+  },
+  "Animate Objects": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Antilife Shell": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Antimagic Field": {
+    "school": "Abjuration",
+    "components": "V, S, M (iron filings)",
+    "range": "Self"
+  },
+  "Antipathy/Sympathy": {
+    "school": "Enchantment",
+    "components": "V, S, M (a mix of vinegar and honey)",
+    "range": "60 feet"
+  },
+  "Arcane Eye": {
+    "school": "Divination",
+    "components": "V, S, M (a bit of bat fur)",
+    "range": "30 feet"
+  },
+  "Arcane Gate": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "500 feet"
+  },
+  "Arcane Lock": {
+    "school": "Abjuration",
+    "components": "V, S, M (gold dust worth 25+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Arcane Vigor": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Armor of Agathys": {
+    "school": "Abjuration",
+    "components": "V, S, M (a shard of blue glass)",
+    "range": "Self"
+  },
+  "Arms of Hadar": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Astral Projection": {
+    "school": "Necromancy",
+    "components": "V, S, M (for each of the spell’s targets, one jacinth worth 1,000+ GP and one silver bar worth 100+ GP, all of which the spell consumes)",
+    "range": "10 feet"
+  },
+  "Augury": {
+    "school": "Divination",
+    "components": "V, S, M (specially marked sticks, bones, cards, or other divinatory tokens worth 25+ GP)",
+    "range": "Self"
+  },
+  "Aura of Life": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Aura of Purity": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Aura of Vitality": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Awaken": {
+    "school": "Transmutation",
+    "components": "V, S, M (an agate worth 1,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Bane": {
+    "school": "Enchantment",
+    "components": "V, S, M (a drop of blood)",
+    "range": "30 feet"
+  },
+  "Banishing Smite": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Banishment": {
+    "school": "Abjuration",
+    "components": "V, S, M (a pentacle)",
+    "range": "30 feet"
+  },
+  "Barkskin": {
+    "school": "Transmutation",
+    "components": "V, S, M (a handful of bark)",
+    "range": "Touch"
+  },
+  "Beacon of Hope": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Beast Sense": {
+    "school": "Divination",
+    "components": "S",
+    "range": "Touch"
+  },
+  "Befuddlement": {
+    "school": "Enchantment",
+    "components": "V, S, M (a key ring with no keys)",
+    "range": "150 feet"
+  },
+  "Bestow Curse": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Bigby’s Hand": {
+    "school": "Evocation",
+    "components": "V, S, M (an eggshell and a glove)",
+    "range": "120 feet"
+  },
+  "Blade Barrier": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "90 feet"
+  },
+  "Blade Ward": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Bless": {
+    "school": "Enchantment",
+    "components": "V, S, M (a Holy Symbol worth 5+ GP)",
+    "range": "30 feet"
+  },
+  "Blight": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Blinding Smite": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Blindness/Deafness": {
+    "school": "Transmutation",
+    "components": "V",
+    "range": "120 feet"
+  },
+  "Blink": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Blur": {
+    "school": "Illusion",
+    "components": "V",
+    "range": "Self"
+  },
+  "Burning Hands": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Call Lightning": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Calm Emotions": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Chain Lightning": {
+    "school": "Evocation",
+    "components": "V, S, M (three silver pins)",
+    "range": "150 feet"
+  },
+  "Charm Monster": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Charm Person": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Chill Touch": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Chromatic Orb": {
+    "school": "Evocation",
+    "components": "V, S, M (a diamond worth 50+ GP)",
+    "range": "90 feet"
+  },
+  "Circle of Death": {
+    "school": "Necromancy",
+    "components": "V, S, M (the powder of a crushed black pearl worth 500+ GP)",
+    "range": "150 feet"
+  },
+  "Circle of Power": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Clairvoyance": {
+    "school": "Divination",
+    "components": "V, S, M (a focus worth 100+ GP, either a jeweled horn for hearing or a glass eye for seeing)",
+    "range": "1 mile"
+  },
+  "Clone": {
+    "school": "Necromancy",
+    "components": "V, S, M (a diamond worth 1,000+ GP, which the spell consumes, and a sealable vessel worth 2,000+ GP that is large enough to hold the creature being cloned)",
+    "range": "Touch"
+  },
+  "Cloudkill": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Cloud of Daggers": {
+    "school": "Conjuration",
+    "components": "V, S, M (a sliver of glass)",
+    "range": "60 feet"
+  },
+  "Color Spray": {
+    "school": "Illusion",
+    "components": "V, S, M (a pinch of colorful sand)",
+    "range": "Self"
+  },
+  "Command": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Commune": {
+    "school": "Divination",
+    "components": "V, S, M (incense)",
+    "range": "Self"
+  },
+  "Commune with Nature": {
+    "school": "Divination",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Compelled Duel": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "30 feet"
+  },
+  "Comprehend Languages": {
+    "school": "Divination",
+    "components": "V, S, M (a pinch of soot and salt)",
+    "range": "Self"
+  },
+  "Compulsion": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Cone of Cold": {
+    "school": "Evocation",
+    "components": "V, S, M (a small crystal or glass cone)",
+    "range": "Self"
+  },
+  "Confusion": {
+    "school": "Enchantment",
+    "components": "V, S, M (three nut shells)",
+    "range": "90 feet"
+  },
+  "Conjure Animals": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Conjure Barrage": {
+    "school": "Conjuration",
+    "components": "V, S, M (a Melee or Ranged weapon worth at least 1 CP)",
+    "range": "Self"
+  },
+  "Conjure Celestial": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "90 feet"
+  },
+  "Conjure Elemental": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Conjure Fey": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Conjure Minor Elementals": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Conjure Volley": {
+    "school": "Conjuration",
+    "components": "V, S, M (a Melee or Ranged weapon worth at least 1 CP)",
+    "range": "150 feet"
+  },
+  "Conjure Woodland Beings": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Contact Other Plane": {
+    "school": "Divination",
+    "components": "V",
+    "range": "Self"
+  },
+  "Contagion": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Contingency": {
+    "school": "Abjuration",
+    "components": "V, S, M (a gem-encrusted statuette of yourself worth 1,500+ GP)",
+    "range": "Self"
+  },
+  "Continual Flame": {
+    "school": "Evocation",
+    "components": "V, S, M (ruby dust worth 50+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Control Water": {
+    "school": "Transmutation",
+    "components": "V, S, M (a mixture of water and dust)",
+    "range": "300 feet"
+  },
+  "Control Weather": {
+    "school": "Transmutation",
+    "components": "V, S, M (burning incense)",
+    "range": "Self"
+  },
+  "Cordon of Arrows": {
+    "school": "Transmutation",
+    "components": "V, S, M (an ornamental braid)",
+    "range": "Touch"
+  },
+  "Counterspell": {
+    "school": "Abjuration",
+    "components": "S",
+    "range": "60 feet"
+  },
+  "Create Food and Water": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Create or Destroy Water": {
+    "school": "Transmutation",
+    "components": "V, S, M (a mix of water and sand)",
+    "range": "30 feet"
+  },
+  "Create Undead": {
+    "school": "Necromancy",
+    "components": "V, S, M (one 150+ GP black onyx stone for each corpse)",
+    "range": "10 feet"
+  },
+  "Creation": {
+    "school": "Illusion",
+    "components": "V, S, M (a paintbrush)",
+    "range": "30 feet"
+  },
+  "Crown of Madness": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Crusader’s Mantle": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Cure Wounds": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Dancing Lights": {
+    "school": "Illusion",
+    "components": "V, S, M (a bit of phosphorus)",
+    "range": "120 feet"
+  },
+  "Darkness": {
+    "school": "Evocation",
+    "components": "V, M (bat fur and a piece of coal)",
+    "range": "60 feet"
+  },
+  "Darkvision": {
+    "school": "Transmutation",
+    "components": "V, S, M (a dried carrot)",
+    "range": "Touch"
+  },
+  "Daylight": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Death Ward": {
+    "school": "Abjuration",
+    "components": "V, S AN ELF CLERIC USES THE SPELL DAYLIGHT TO BRING THE LIGHT OF DAWN TO A VAMPIRE COURT",
+    "range": "Touch"
+  },
+  "Delayed Blast Fireball": {
+    "school": "Evocation",
+    "components": "V, S, M (a ball of bat guano and sulfur)",
+    "range": "150 feet"
+  },
+  "Demiplane": {
+    "school": "Conjuration",
+    "components": "S",
+    "range": "60 feet"
+  },
+  "Destructive Wave": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Detect Evil and Good": {
+    "school": "Divination",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Detect Magic": {
+    "school": "Divination",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Detect Poison and Disease": {
+    "school": "Divination",
+    "components": "V, S, M (a yew leaf)",
+    "range": "Self"
+  },
+  "Detect Thoughts": {
+    "school": "Divination",
+    "components": "V, S, M (1 Copper Piece)",
+    "range": "Self"
+  },
+  "Dimension Door": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "500 feet"
+  },
+  "Disguise Self": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Disintegrate": {
+    "school": "Transmutation",
+    "components": "V, S, M (a lodestone and dust)",
+    "range": "60 feet"
+  },
+  "Dispel Evil and Good": {
+    "school": "Abjuration",
+    "components": "V, S, M (powdered silver and iron)",
+    "range": "Self"
+  },
+  "Dispel Magic": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "120 feet A TIEFLING CLERIC CASTS DISPEL EVIL AND GOOD TO EXPEL AN EVIL SPIRIT FROM A POSSESSED INNOCENT"
+  },
+  "Dissonant Whispers": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Divination": {
+    "school": "Divination",
+    "components": "V, S, M (incense worth 25+ GP, which the spell consumes)",
+    "range": "Self"
+  },
+  "Divine Favor": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Divine Smite": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Divine Word": {
+    "school": "Evocation",
+    "components": "V A DWARF PALADIN EMPOWERS HER WEAPON WITH DIVINE SMITE, UNLEASHING HOLY WRATH ON FIENDISH MEZZOLOTHS",
+    "range": "30 feet"
+  },
+  "Dominate Beast": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Dominate Monster": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Dominate Person": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Dragon’s Breath": {
+    "school": "Transmutation",
+    "components": "V, S, M (a hot pepper)",
+    "range": "Touch"
+  },
+  "Drawmij’s Instant Summons": {
+    "school": "Conjuration",
+    "components": "V, S, M (a sapphire worth 1,000+ GP)",
+    "range": "Touch"
+  },
+  "Dream": {
+    "school": "Illusion",
+    "components": "V, S, M (a handful of sand)",
+    "range": "Special"
+  },
+  "Druidcraft": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Earthquake": {
+    "school": "Transmutation",
+    "components": "V, S, M (a fractured rock)",
+    "range": "500 feet"
+  },
+  "Eldritch Blast": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Elementalism": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Elemental Weapon": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Enhance Ability": {
+    "school": "Transmutation",
+    "components": "V, S, M (fur or a feather)",
+    "range": "Touch"
+  },
+  "Enlarge/Reduce": {
+    "school": "Transmutation",
+    "components": "V, S, M (a pinch of powdered iron)",
+    "range": "30 feet"
+  },
+  "Ensnaring Strike": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Entangle": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "90 feet"
+  },
+  "Enthrall": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Etherealness": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Evard’s Black Tentacles": {
+    "school": "Conjuration",
+    "components": "V, S, M (a tentacle)",
+    "range": "90 feet"
+  },
+  "Expeditious Retreat": {
+    "school": "Transmutation",
+    "components": "V, S THE WIZARD EVARD CALLS ON HIS INFAMOUS SPELL, EVARD’S BLACK TENTACLES, TO TEACH RECKLESS BANDITS A LESSON",
+    "range": "Self"
+  },
+  "Eyebite": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Fabricate": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Faerie Fire": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "False Life": {
+    "school": "Necromancy",
+    "components": "V, S, M (a drop of alcohol)",
+    "range": "Self"
+  },
+  "Fear": {
+    "school": "Illusion",
+    "components": "V, S, M (a white feather)",
+    "range": "Self"
+  },
+  "Feather Fall": {
+    "school": "Transmutation",
+    "components": "V, M (a small feather or piece of down)",
+    "range": "60 feet"
+  },
+  "Feign Death": {
+    "school": "Necromancy",
+    "components": "V, S, M (a pinch of graveyard dirt)",
+    "range": "Touch"
+  },
+  "Find Familiar": {
+    "school": "Conjuration",
+    "components": "V, S, M (burning incense worth 10+ GP, which the spell consumes)",
+    "range": "10 feet"
+  },
+  "Find Steed": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Find the Path": {
+    "school": "Divination",
+    "components": "V, S, M (a set of divination tools—such as cards or runes—worth 100+ GP)",
+    "range": "Self"
+  },
+  "Find Traps": {
+    "school": "Divination",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Finger of Death": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Fireball": {
+    "school": "Evocation",
+    "components": "V, S, M (a ball of bat guano and sulfur)",
+    "range": "150 feet"
+  },
+  "Fire Bolt": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Fire Shield": {
+    "school": "Evocation",
+    "components": "V, S, M (a bit of phosphorus or a firefly)",
+    "range": "Self"
+  },
+  "Fire Storm": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "150 feet"
+  },
+  "Flame Blade": {
+    "school": "Evocation",
+    "components": "V, S, M (a sumac leaf)",
+    "range": "Self"
+  },
+  "Flame Strike": {
+    "school": "Evocation",
+    "components": "V, S, M (a pinch of sulfur)",
+    "range": "60 feet"
+  },
+  "Flaming Sphere": {
+    "school": "Evocation",
+    "components": "V, S, M (a ball of wax)",
+    "range": "60 feet"
+  },
+  "Flesh to Stone": {
+    "school": "Transmutation",
+    "components": "V, S, M (a cockatrice feather)",
+    "range": "60 feet"
+  },
+  "Fly": {
+    "school": "Transmutation",
+    "components": "V, S, M (a feather)",
+    "range": "Touch"
+  },
+  "Fog Cloud": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Forbiddance": {
+    "school": "Abjuration",
+    "components": "V, S, M (ruby dust worth 1,000+ GP)",
+    "range": "Touch"
+  },
+  "Forcecage": {
+    "school": "Evocation",
+    "components": "V, S, M (ruby dust worth 1,500+ GP, which the spell consumes)",
+    "range": "100 feet"
+  },
+  "Foresight": {
+    "school": "Divination",
+    "components": "V, S, M (a hummingbird feather)",
+    "range": "Touch"
+  },
+  "Fount of Moonlight": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Freedom of Movement": {
+    "school": "Abjuration",
+    "components": "V, S, M (a leather strap)",
+    "range": "Touch"
+  },
+  "Friends": {
+    "school": "Enchantment",
+    "components": "S, M (some makeup)",
+    "range": "10 feet"
+  },
+  "Gaseous Form": {
+    "school": "Transmutation",
+    "components": "V, S, M (a bit of gauze)",
+    "range": "Touch"
+  },
+  "Gate": {
+    "school": "Conjuration",
+    "components": "V, S, M (a diamond worth 5,000+ GP)",
+    "range": "60 feet"
+  },
+  "Geas": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Gentle Repose": {
+    "school": "Necromancy",
+    "components": "V, S, M (2 Copper Pieces, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Giant Insect": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Glibness": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "Self"
+  },
+  "Globe of Invulnerability": {
+    "school": "Abjuration",
+    "components": "V, S, M (a glass bead)",
+    "range": "Self"
+  },
+  "Glyph of Warding": {
+    "school": "Abjuration",
+    "components": "V, S, M (powdered diamond worth 200+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Goodberry": {
+    "school": "Conjuration",
+    "components": "V, S, M (a sprig of mistletoe)",
+    "range": "Self"
+  },
+  "Grasping Vine": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Grease": {
+    "school": "Conjuration",
+    "components": "V, S, M (a bit of pork rind or butter)",
+    "range": "60 feet"
+  },
+  "Greater Invisibility": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Greater Restoration": {
+    "school": "Abjuration",
+    "components": "V, S, M (diamond dust worth 100+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Guardian of Faith": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "30 feet"
+  },
+  "Guards and Wards": {
+    "school": "Abjuration",
+    "components": "V, S, M (a silver rod worth 10+ GP)",
+    "range": "Touch"
+  },
+  "Guidance": {
+    "school": "Divination",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Guiding Bolt": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Gust of Wind": {
+    "school": "Evocation",
+    "components": "V, S, M (a legume seed)",
+    "range": "Self"
+  },
+  "Hail of Thorns": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Hallow": {
+    "school": "Abjuration",
+    "components": "V, S, M (incense worth 1,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Hallucinatory Terrain": {
+    "school": "Illusion",
+    "components": "V, S, M (a mushroom)",
+    "range": "300 feet"
+  },
+  "Harm": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Haste": {
+    "school": "Transmutation",
+    "components": "V, S, M (a shaving of licorice root)",
+    "range": "30 feet"
+  },
+  "Heal": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Healing Word": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Heat Metal": {
+    "school": "Transmutation",
+    "components": "V, S, M (a piece of iron and a flame)",
+    "range": "60 feet"
+  },
+  "Hellish Rebuke": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Heroes’ Feast": {
+    "school": "Conjuration",
+    "components": "V, S, M (a gem-encrusted bowl worth 1,000+ GP, which the spell consumes)",
+    "range": "Self"
+  },
+  "Heroism": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Hex": {
+    "school": "Enchantment",
+    "components": "V, S, M (the petrified eye of a newt)",
+    "range": "90 feet"
+  },
+  "Hold Monster": {
+    "school": "Enchantment",
+    "components": "V, S, M (a straight piece of iron)",
+    "range": "90 feet"
+  },
+  "Hold Person": {
+    "school": "Enchantment",
+    "components": "V, S, M (a straight piece of iron)",
+    "range": "60 feet"
+  },
+  "Holy Aura": {
+    "school": "Abjuration",
+    "components": "V, S, M (a reliquary worth 1,000+ GP)",
+    "range": "Self"
+  },
+  "Hunger of Hadar": {
+    "school": "Conjuration",
+    "components": "V, S, M (a pickled tentacle)",
+    "range": "150 feet"
+  },
+  "Hunter’s Mark": {
+    "school": "Divination",
+    "components": "V",
+    "range": "90 feet AN AASIMAR WARLOCK EXPOSES FOES TO THE ALL-CONSUMING HUNGER OF HADAR"
+  },
+  "Hypnotic Pattern": {
+    "school": "Illusion",
+    "components": "S, M (a pinch of confetti)",
+    "range": "120 feet"
+  },
+  "Ice Knife": {
+    "school": "Conjuration",
+    "components": "S, M (a drop of water or a piece of ice)",
+    "range": "60 feet"
+  },
+  "Ice Storm": {
+    "school": "Evocation",
+    "components": "V, S, M (a mitten)",
+    "range": "300 feet"
+  },
+  "Identify": {
+    "school": "Divination",
+    "components": "V, S, M (a pearl worth 100+ GP)",
+    "range": "Touch"
+  },
+  "Illusory Script": {
+    "school": "Illusion",
+    "components": "S, M (ink worth 10+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Imprisonment": {
+    "school": "Abjuration",
+    "components": "V, S, M (a statuette of the target worth 5,000+ GP)",
+    "range": "30 feet"
+  },
+  "Incendiary Cloud": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "150 feet"
+  },
+  "Inflict Wounds": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Insect Plague": {
+    "school": "Conjuration",
+    "components": "V, S, M (a locust)",
+    "range": "300 feet"
+  },
+  "Invisibility": {
+    "school": "Illusion",
+    "components": "V, S, M (an eyelash in gum arabic)",
+    "range": "Touch"
+  },
+  "Jallarzi’s Storm of Radiance": {
+    "school": "Evocation",
+    "components": "V, S, M (a pinch of phosphorus)",
+    "range": "120 feet"
+  },
+  "Jump": {
+    "school": "Transmutation",
+    "components": "V, S, M (a grasshopper’s hind leg)",
+    "range": "Touch"
+  },
+  "Knock": {
+    "school": "Transmutation",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Legend Lore": {
+    "school": "Divination",
+    "components": "V, S, M (incense worth 250+ GP, which the spell consumes, and four ivory strips worth 50+ GP each)",
+    "range": "Self"
+  },
+  "Leomund’s Secret Chest": {
+    "school": "Conjuration",
+    "components": "V, S, M (a chest, 3 feet by 2 feet by 2 feet, constructed from rare materials worth 5,000+ GP, and a Tiny replica of the chest made from the same materials worth 50+ GP)",
+    "range": "Touch"
+  },
+  "Leomund’s Tiny Hut": {
+    "school": "Evocation",
+    "components": "V, S, M (a crystal bead)",
+    "range": "Self"
+  },
+  "Lesser Restoration": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Levitate": {
+    "school": "Transmutation",
+    "components": "V, S, M (a metal spring)",
+    "range": "60 feet"
+  },
+  "Light": {
+    "school": "Evocation",
+    "components": "V, M (a firefly or phosphorescent moss)",
+    "range": "Touch"
+  },
+  "Lightning Arrow": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Lightning Bolt": {
+    "school": "Evocation",
+    "components": "V, S, M (a bit of fur and a crystal rod)",
+    "range": "Self"
+  },
+  "Locate Animals or Plants": {
+    "school": "Divination",
+    "components": "V, S, M (fur from a bloodhound)",
+    "range": "Self"
+  },
+  "Locate Creature": {
+    "school": "Divination",
+    "components": "V, S, M (fur from a bloodhound)",
+    "range": "Self"
+  },
+  "Locate Object": {
+    "school": "Divination",
+    "components": "V, S, M (a forked twig)",
+    "range": "Self"
+  },
+  "Longstrider": {
+    "school": "Transmutation",
+    "components": "V, S, M (a pinch of dirt)",
+    "range": "Touch"
+  },
+  "Mage Armor": {
+    "school": "Abjuration",
+    "components": "V, S, M (a piece of cured leather)",
+    "range": "Touch"
+  },
+  "Mage Hand": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Magic Circle": {
+    "school": "Abjuration",
+    "components": "V, S, M (salt and powdered silver worth 100+ GP, which the spell consumes)",
+    "range": "10 feet"
+  },
+  "Magic Jar": {
+    "school": "Necromancy",
+    "components": "V, S, M (a gem, crystal, or reliquary worth 500+ GP)",
+    "range": "Self"
+  },
+  "Magic Missile": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Magic Mouth": {
+    "school": "Illusion",
+    "components": "V, S, M (jade dust worth 10+ GP, which the spell consumes)",
+    "range": "30 feet"
+  },
+  "Magic Weapon": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Major Image": {
+    "school": "Illusion",
+    "components": "V, S, M (a bit of fleece)",
+    "range": "120 feet"
+  },
+  "Mass Cure Wounds": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Mass Heal": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Mass Healing Word": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Mass Suggestion": {
+    "school": "Enchantment",
+    "components": "V, M (a snake’s tongue)",
+    "range": "60 feet"
+  },
+  "Maze": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Meld into Stone": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Melf’s Acid Arrow": {
+    "school": "Evocation",
+    "components": "V, S, M (powdered rhubarb leaf)",
+    "range": "90 feet"
+  },
+  "Mending": {
+    "school": "Transmutation",
+    "components": "V, S, M (two lodestones)",
+    "range": "Touch"
+  },
+  "Message": {
+    "school": "Transmutation",
+    "components": "S, M (a copper wire)",
+    "range": "120 feet"
+  },
+  "Meteor Swarm": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "1 mile"
+  },
+  "Mind Blank": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Mind Sliver": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Mind Spike": {
+    "school": "Divination",
+    "components": "S",
+    "range": "120 feet"
+  },
+  "Minor Illusion": {
+    "school": "Illusion",
+    "components": "S, M (a bit of fleece)",
+    "range": "30 feet"
+  },
+  "Mirage Arcane": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "Sight"
+  },
+  "Mirror Image": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Mislead": {
+    "school": "Illusion",
+    "components": "S",
+    "range": "Self"
+  },
+  "Misty Step": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Modify Memory": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Moonbeam": {
+    "school": "Evocation",
+    "components": "V, S, M (a moonseed leaf)",
+    "range": "120 feet"
+  },
+  "Mordenkainen’s Faithful Hound": {
+    "school": "Conjuration",
+    "components": "V, S, M (a silver whistle)",
+    "range": "30 feet"
+  },
+  "Mordenkainen’s Magnificent Mansion": {
+    "school": "Conjuration",
+    "components": "V, S, M (a miniature door worth 15+ GP)",
+    "range": "300 feet"
+  },
+  "Mordenkainen’s Private Sanctum": {
+    "school": "Abjuration",
+    "components": "V, S, M (a thin sheet of lead)",
+    "range": "120 feet"
+  },
+  "Mordenkainen’s Sword": {
+    "school": "Evocation",
+    "components": "V, S, M (a miniature sword worth 250+ GP)",
+    "range": "90 feet"
+  },
+  "Move Earth": {
+    "school": "Transmutation",
+    "components": "V, S, M (a miniature shovel)",
+    "range": "120 feet"
+  },
+  "Nondetection": {
+    "school": "Abjuration",
+    "components": "V, S, M (a pinch of diamond dust worth 25+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Nystul’s Magic Aura": {
+    "school": "Illusion",
+    "components": "V, S, M (a small square of silk)",
+    "range": "Touch"
+  },
+  "Otiluke’s Freezing Sphere": {
+    "school": "Evocation",
+    "components": "V, S, M (a miniature crystal sphere)",
+    "range": "300 feet"
+  },
+  "Otiluke’s Resilient Sphere": {
+    "school": "Abjuration",
+    "components": "V, S, M (a glass sphere)",
+    "range": "30 feet"
+  },
+  "Otto’s Irresistible Dance": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "30 feet"
+  },
+  "Passwall": {
+    "school": "Transmutation",
+    "components": "V, S, M (a pinch of sesame seeds)",
+    "range": "30 feet"
+  },
+  "Pass without Trace": {
+    "school": "Abjuration",
+    "components": "V, S, M (ashes from burned mistletoe)",
+    "range": "Self"
+  },
+  "Phantasmal Force": {
+    "school": "Illusion",
+    "components": "V, S, M (a bit of fleece)",
+    "range": "60 feet"
+  },
+  "Phantasmal Killer": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Phantom Steed": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Planar Ally": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Planar Binding": {
+    "school": "Abjuration",
+    "components": "V, S, M (a jewel worth 1,000+ GP, which the spell consumes)",
+    "range": "60 feet"
+  },
+  "Plane Shift": {
+    "school": "Conjuration",
+    "components": "V, S, M (a forked, metal rod worth 250+ GP and attuned to a plane of existence)",
+    "range": "Touch"
+  },
+  "Plant Growth": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "150 feet"
+  },
+  "Poison Spray": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Polymorph": {
+    "school": "Transmutation",
+    "components": "V, S, M (a caterpillar cocoon)",
+    "range": "60 feet"
+  },
+  "Power Word Fortify": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Power Word Heal": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Power Word Kill": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Power Word Stun": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Prayer of Healing": {
+    "school": "Abjuration",
+    "components": "V",
+    "range": "30 feet"
+  },
+  "Prestidigitation": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "10 feet"
+  },
+  "Prismatic Spray": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Prismatic Wall": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Produce Flame": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Programmed Illusion": {
+    "school": "Illusion",
+    "components": "V, S, M (jade dust worth 25+ GP)",
+    "range": "120 feet"
+  },
+  "Project Image": {
+    "school": "Illusion",
+    "components": "V, S, M (a statuette of yourself worth 5+ GP)",
+    "range": "500 miles"
+  },
+  "Protection from Energy": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Protection from Evil and Good": {
+    "school": "Abjuration",
+    "components": "V, S, M (a flask of Holy Water worth 25+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Protection from Poison": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Purify Food and Drink": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "10 feet"
+  },
+  "Raise Dead": {
+    "school": "Necromancy",
+    "components": "V, S, M (a diamond worth 500+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Rary’s Telepathic Bond": {
+    "school": "Divination",
+    "components": "V, S, M (two eggs)",
+    "range": "30 feet"
+  },
+  "Ray of Enfeeblement": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Ray of Frost": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Ray of Sickness": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Regenerate": {
+    "school": "Transmutation",
+    "components": "V, S, M (a prayer wheel)",
+    "range": "Touch"
+  },
+  "Reincarnate": {
+    "school": "Necromancy",
+    "components": "V, S, M (rare oils worth 1,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Remove Curse": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Resistance": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Resurrection": {
+    "school": "Necromancy",
+    "components": "V, S, M (a diamond worth 1,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Reverse Gravity": {
+    "school": "Transmutation",
+    "components": "V, S, M (a lodestone and iron filings)",
+    "range": "100 feet"
+  },
+  "Revivify": {
+    "school": "Necromancy",
+    "components": "V, S, M (a diamond worth 300+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Rope Trick": {
+    "school": "Transmutation",
+    "components": "V, S, M (a segment of rope)",
+    "range": "Touch"
+  },
+  "Sacred Flame": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Sanctuary": {
+    "school": "Abjuration",
+    "components": "V, S, M (a shard of glass from a mirror)",
+    "range": "30 feet"
+  },
+  "Scorching Ray": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Scrying": {
+    "school": "Divination",
+    "components": "V, S, M (a focus worth 1,000+ GP, such as a crystal ball, mirror, or water-filled font)",
+    "range": "Self"
+  },
+  "Searing Smite": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "Self"
+  },
+  "See Invisibility": {
+    "school": "Divination",
+    "components": "V, S, M (a pinch of talc)",
+    "range": "Self"
+  },
+  "Seeming": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "30 feet"
+  },
+  "Sending": {
+    "school": "Divination",
+    "components": "V, S, M (a copper wire)",
+    "range": "Unlimited"
+  },
+  "Sequester": {
+    "school": "Transmutation",
+    "components": "V, S, M (gem dust worth 5,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Shapechange": {
+    "school": "Transmutation",
+    "components": "V, S, M (a jade circlet worth 1,500+ GP)",
+    "range": "Self"
+  },
+  "Shatter": {
+    "school": "Evocation",
+    "components": "V, S, M (a chip of mica)",
+    "range": "60 feet"
+  },
+  "Shield": {
+    "school": "Abjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Shield of Faith": {
+    "school": "Abjuration",
+    "components": "V, S, M (a prayer scroll)",
+    "range": "60 feet"
+  },
+  "Shillelagh": {
+    "school": "Transmutation",
+    "components": "V, S, M (mistletoe)",
+    "range": "Self"
+  },
+  "Shining Smite": {
+    "school": "Transmutation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Shocking Grasp": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "Touch"
+  },
+  "Silence": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Silent Image": {
+    "school": "Illusion",
+    "components": "V, S, M (a bit of fleece)",
+    "range": "60 feet"
+  },
+  "Simulacrum": {
+    "school": "Illusion",
+    "components": "V, S, M (powdered ruby worth 1,500+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Sleep": {
+    "school": "Enchantment",
+    "components": "V, S, M (a pinch of sand or rose petals)",
+    "range": "60 feet"
+  },
+  "Sleet Storm": {
+    "school": "Conjuration",
+    "components": "V, S, M (a miniature umbrella)",
+    "range": "150 feet"
+  },
+  "Slow": {
+    "school": "Transmutation",
+    "components": "V, S, M (a drop of molasses)",
+    "range": "120 feet"
+  },
+  "Sorcerous Burst": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Spare the Dying": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "15 feet"
+  },
+  "Speak with Animals": {
+    "school": "Divination",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Speak with Dead": {
+    "school": "Necromancy",
+    "components": "V, S, M (burning incense)",
+    "range": "10 feet"
+  },
+  "Speak with Plants": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "Self A HUMAN DRUID USES SPEAK WITH ANIMALS TO CHAT WITH HIS BEST BEAR FRIEND"
+  },
+  "Spider Climb": {
+    "school": "Transmutation",
+    "components": "V, S, M (a drop of bitumen and a spider)",
+    "range": "Touch"
+  },
+  "Spike Growth": {
+    "school": "Transmutation",
+    "components": "V, S, M (seven thorns)",
+    "range": "150 feet"
+  },
+  "Spirit Guardians": {
+    "school": "Conjuration",
+    "components": "V, S, M (a prayer scroll)",
+    "range": "Self"
+  },
+  "Spiritual Weapon": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Staggering Smite": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "Self"
+  },
+  "Starry Wisp": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Steel Wind Strike": {
+    "school": "Conjuration",
+    "components": "S, M (a Melee weapon worth 1+ SP)",
+    "range": "30 feet"
+  },
+  "Stinking Cloud": {
+    "school": "Conjuration",
+    "components": "V, S, M (a rotten egg)",
+    "range": "90 feet"
+  },
+  "Stone Shape": {
+    "school": "Transmutation",
+    "components": "V, S, M (soft clay)",
+    "range": "Touch"
+  },
+  "Stoneskin": {
+    "school": "Transmutation",
+    "components": "V, S, M (diamond dust worth 100+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Storm of Vengeance": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "1 mile"
+  },
+  "Suggestion": {
+    "school": "Enchantment",
+    "components": "V, M (a drop of honey)",
+    "range": "30 feet"
+  },
+  "Summon Aberration": {
+    "school": "Conjuration",
+    "components": "V, S, M (a pickled tentacle and an eyeball in a platinum-inlaid vial worth 400+ GP)",
+    "range": "90 feet"
+  },
+  "Summon Beast": {
+    "school": "Conjuration",
+    "components": "V, S, M (a feather, tuft of fur, and fish tail inside a gilded acorn worth 200+ GP)",
+    "range": "90 feet"
+  },
+  "Summon Celestial": {
+    "school": "Conjuration",
+    "components": "V, S, M (a reliquary worth 500+ GP)",
+    "range": "90 feet"
+  },
+  "Summon Construct": {
+    "school": "Conjuration",
+    "components": "V, S, M (a lockbox worth 400+ GP)",
+    "range": "90 feet"
+  },
+  "Summon Dragon": {
+    "school": "Conjuration",
+    "components": "V, S, M (an object with the image of a dragon engraved on it worth 500+ GP)",
+    "range": "60 feet"
+  },
+  "Summon Elemental": {
+    "school": "Conjuration",
+    "components": "V, S, M (air, a pebble, ash, and water inside a gold-inlaid vial worth 400+ GP)",
+    "range": "90 feet DRACONIC SPIRIT (COLD)"
+  },
+  "Summon Fey": {
+    "school": "Conjuration",
+    "components": "V, S, M (a gilded flower worth 300+ GP)",
+    "range": "90 feet"
+  },
+  "Summon Fiend": {
+    "school": "Conjuration",
+    "components": "V, S, M (a bloody vial worth 600+ GP)",
+    "range": "90 feet"
+  },
+  "Summon Undead": {
+    "school": "Necromancy",
+    "components": "V, S, M (a gilded skull worth 300+ GP)",
+    "range": "90 feet"
+  },
+  "Sunbeam": {
+    "school": "Evocation",
+    "components": "V, S, M (a magnifying glass)",
+    "range": "Self"
+  },
+  "Sunburst": {
+    "school": "Evocation",
+    "components": "V, S, M (a piece of sunstone)",
+    "range": "150 feet"
+  },
+  "Swift Quiver": {
+    "school": "Transmutation",
+    "components": "V, S, M (a Quiver worth 1+ GP)",
+    "range": "Self"
+  },
+  "Symbol": {
+    "school": "Abjuration",
+    "components": "V, S, M (powdered diamond worth 1,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "Synaptic Static": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Tasha’s Bubbling Cauldron": {
+    "school": "Conjuration",
+    "components": "V, S, M (a gilded ladle worth 500+ GP)",
+    "range": "5 feet"
+  },
+  "Tasha’s Hideous Laughter": {
+    "school": "Enchantment",
+    "components": "V, S, M (a tart and a feather)",
+    "range": "30 feet"
+  },
+  "Telekinesis": {
+    "school": "Transmutation",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Telepathy": {
+    "school": "Divination",
+    "components": "V, S, M (a pair of linked silver rings)",
+    "range": "Unlimited"
+  },
+  "Teleport": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "10 feet"
+  },
+  "Teleportation Circle": {
+    "school": "Conjuration",
+    "components": "V, M (rare inks worth 50+ GP, which the spell consumes)",
+    "range": "10 feet"
+  },
+  "Tenser’s Floating Disk": {
+    "school": "Conjuration",
+    "components": "V, S, M (a drop of mercury)",
+    "range": "30 feet"
+  },
+  "Thaumaturgy": {
+    "school": "Transmutation",
+    "components": "V",
+    "range": "30 feet A RED WIZARD OF THAY ORDERS SKELETAL SERVANTS TO HEAP RICHES ON THE DISK OF TENSER’S FLOATING DISK"
+  },
+  "Thorn Whip": {
+    "school": "Transmutation",
+    "components": "V, S, M (the stem of a thorny plant)",
+    "range": "30 feet"
+  },
+  "Thunderclap": {
+    "school": "Evocation",
+    "components": "S",
+    "range": "Self"
+  },
+  "Thunderous Smite": {
+    "school": "Evocation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Thunderwave": {
+    "school": "Evocation",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Time Stop": {
+    "school": "Transmutation",
+    "components": "V",
+    "range": "Self"
+  },
+  "Toll the Dead": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "60 feet"
+  },
+  "Tongues": {
+    "school": "Divination",
+    "components": "V, M (a miniature ziggurat)",
+    "range": "Touch"
+  },
+  "Transport via Plants": {
+    "school": "Conjuration",
+    "components": "V, S TRANSPORT VIA PLANTS AND TREE STRIDE TURN TREES INTO A TRANSPORTATION NETWORK",
+    "range": "10 feet"
+  },
+  "Tree Stride": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "True Polymorph": {
+    "school": "Transmutation",
+    "components": "V, S, M (a drop of mercury, a dollop of gum arabic, and a wisp of smoke)",
+    "range": "30 feet"
+  },
+  "True Resurrection": {
+    "school": "Necromancy",
+    "components": "V, S, M (diamonds worth 25,000+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "True Seeing": {
+    "school": "Divination",
+    "components": "V, S, M (mushroom powder worth 25+ GP, which the spell consumes)",
+    "range": "Touch"
+  },
+  "True Strike": {
+    "school": "Divination",
+    "components": "S, M (a weapon with which you have proficiency and that is worth 1+ CP)",
+    "range": "Self"
+  },
+  "Tsunami": {
+    "school": "Conjuration",
+    "components": "V, S",
+    "range": "1 mile"
+  },
+  "Unseen Servant": {
+    "school": "Conjuration",
+    "components": "V, S, M (a bit of string and of wood)",
+    "range": "60 feet"
+  },
+  "Vampiric Touch": {
+    "school": "Necromancy",
+    "components": "V, S",
+    "range": "Self"
+  },
+  "Vicious Mockery": {
+    "school": "Enchantment",
+    "components": "V",
+    "range": "60 feet"
+  },
+  "Vitriolic Sphere": {
+    "school": "Evocation",
+    "components": "V, S, M (a drop of bile)",
+    "range": "150 feet"
+  },
+  "Wall of Fire": {
+    "school": "Evocation",
+    "components": "V, S, M (a piece of charcoal)",
+    "range": "120 feet"
+  },
+  "Wall of Force": {
+    "school": "Evocation",
+    "components": "V, S, M (a shard of glass)",
+    "range": "120 feet"
+  },
+  "Wall of Ice": {
+    "school": "Evocation",
+    "components": "V, S, M (a piece of quartz)",
+    "range": "120 feet"
+  },
+  "Wall of Stone": {
+    "school": "Evocation",
+    "components": "V, S, M (a cube of granite)",
+    "range": "120 feet"
+  },
+  "Wall of Thorns": {
+    "school": "Conjuration",
+    "components": "V, S, M (a handful of thorns)",
+    "range": "120 feet"
+  },
+  "Warding Bond": {
+    "school": "Abjuration",
+    "components": "V, S, M (a pair of platinum rings worth 50+ GP each, which you and the target must wear for the duration)",
+    "range": "Touch"
+  },
+  "Water Breathing": {
+    "school": "Transmutation",
+    "components": "V, S, M (a short reed)",
+    "range": "30 feet"
+  },
+  "Water Walk": {
+    "school": "Transmutation",
+    "components": "V, S, M (a piece of cork)",
+    "range": "30 feet"
+  },
+  "Web": {
+    "school": "Conjuration",
+    "components": "V, S, M (a bit of spiderweb)",
+    "range": "60 feet"
+  },
+  "Weird": {
+    "school": "Illusion",
+    "components": "V, S",
+    "range": "120 feet"
+  },
+  "Wind Walk": {
+    "school": "Transmutation",
+    "components": "V, S, M (a candle)",
+    "range": "30 feet"
+  },
+  "Wind Wall": {
+    "school": "Evocation",
+    "components": "V, S, M (a fan and a feather)",
+    "range": "120 feet"
+  },
+  "Wish": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "Self"
+  },
+  "Witch Bolt": {
+    "school": "Evocation",
+    "components": "V, S, M (a twig struck by lightning)",
+    "range": "60 feet"
+  },
+  "Word of Radiance": {
+    "school": "Evocation",
+    "components": "V, M (a sunburst token)",
+    "range": "Self"
+  },
+  "Word of Recall": {
+    "school": "Conjuration",
+    "components": "V",
+    "range": "5 feet"
+  },
+  "Wrathful Smite": {
+    "school": "Necromancy",
+    "components": "V",
+    "range": "Self"
+  },
+  "Yolande’s Regal Presence": {
+    "school": "Enchantment",
+    "components": "V, S, M (a miniature tiara)",
+    "range": "Self"
+  },
+  "Zone of Truth": {
+    "school": "Enchantment",
+    "components": "V, S",
+    "range": "60 feet"
+  }
+}

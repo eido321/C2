@@ -4,6 +4,7 @@
  *
  * Run: node scripts/generate-spells-from-phb.mjs
  */
+import {currentSpelling,currentSchool} from './spell-prose.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -136,7 +137,9 @@ function parseBlock(blob, spell) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (/^Casting Time:/i.test(line)) {
-      castingTime = mapCastingTime(line);
+      let trigger = line;
+      while (i+1 < lines.length && !/^Range:/i.test(lines[i+1])) trigger += ' ' + lines[++i];
+      castingTime = /, which you take|Overgrowth/.test(trigger) ? trigger.replace(/^Casting Time:\s*/i,'') : mapCastingTime(trigger);
       continue;
     }
     if (/^Range:/i.test(line)) {
@@ -187,19 +190,6 @@ function parseBlock(blob, spell) {
   };
 }
 
-/** Union Artificer (and keep extras) from legacy spellClasses.ts */
-function mergeArtificer(legacyPath, classMap) {
-  const txt = fs.readFileSync(legacyPath, 'utf8');
-  const re = /'((?:\\'|[^'])+)':\s*\[([^\]]*)\]/g;
-  let m;
-  while ((m = re.exec(txt)) !== null) {
-    const name = m[1].replace(/\\'/g, "'");
-    if (!/\bArtificer\b/.test(m[2])) continue;
-    if (!classMap[name]) classMap[name] = [];
-    if (!classMap[name].includes('Artificer')) classMap[name].push('Artificer');
-  }
-}
-
 function main() {
   const json = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'rules-from-pdf.json'), 'utf8'));
   const blob = buildBlob(json);
@@ -210,6 +200,8 @@ function main() {
 
   for (const sm of spellsMeta) {
     const tmpl = parseBlock(blob, sm);
+    if(tmpl.description)tmpl.description=currentSpelling(tmpl.name,tmpl.description);
+    tmpl.school=currentSchool(tmpl.name,tmpl.school);
     if (!tmpl.description || tmpl.description.length < 12) continue;
     if (seen.has(tmpl.name)) continue;
     seen.set(tmpl.name, true);
@@ -217,7 +209,10 @@ function main() {
     classMap[tmpl.name] = [...new Set(sm.classes)].sort();
   }
 
-  mergeArtificer(path.join(root, 'src', 'data', 'spellClasses.ts'), classMap);
+  const artificer = JSON.parse(fs.readFileSync(path.join(root,'src','data','artificerList.json'),'utf8'));
+  for(const name of Object.keys(classMap)){
+    if(artificer.includes(name.replaceAll('’',"'"))&&!classMap[name].includes('Artificer'))classMap[name].push('Artificer');
+  }
 
   spells.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 

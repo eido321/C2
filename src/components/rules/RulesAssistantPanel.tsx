@@ -138,7 +138,7 @@ export const RulesAssistantPanel: React.FC<{ onCollapse?: () => void }> = ({ onC
             )
             .join('\n\n---\n\n');
           pushAssistant(
-            `GEMINI_API_KEY is not set — showing retrieved excerpts only (no AI paraphrase). Add your key in .env as GEMINI_API_KEY and rebuild to enable answers.\n\n${fallback}`,
+            `Local search results.\n\n${fallback}`,
             sources,
           );
         }
@@ -181,7 +181,7 @@ export const RulesAssistantPanel: React.FC<{ onCollapse?: () => void }> = ({ onC
               {geminiReady ? (
                 <span className="text-emerald-400/90"> · Gemini enabled</span>
               ) : (
-                <span> · set GEMINI_API_KEY for AI summaries</span>
+                <span> · local search</span>
               )}
             </p>
           </div>

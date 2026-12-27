@@ -35,9 +35,7 @@ export function getLevelUpSpellSwapOptions(className: string, newLevel: number):
   const cantripBudget = CANTRIPS[className]?.[idx] ?? 0;
   if (cantripBudget >= 1) return { allowCantripSwap: true, allowSpellSwap };
 
-  if ((className === 'Ranger' || className === 'Paladin') && newLevel >= 2) {
-    return { allowCantripSwap: true, allowSpellSwap };
-  }
+
 
   return { allowCantripSwap: false, allowSpellSwap };
 }
@@ -50,8 +48,8 @@ const CASTER: Record<
   Bard: { mode: 'known', spellsStartLevel: 1 },
   Cleric: { mode: 'prepared', spellsStartLevel: 1 },
   Druid: { mode: 'prepared', spellsStartLevel: 1 },
-  Paladin: { mode: 'prepared', spellsStartLevel: 2 },
-  Ranger: { mode: 'known', spellsStartLevel: 2 },
+  Paladin: { mode: 'prepared', spellsStartLevel: 1 },
+  Ranger: { mode: 'prepared', spellsStartLevel: 1 },
   Sorcerer: { mode: 'known', spellsStartLevel: 1 },
   Warlock: { mode: 'known', spellsStartLevel: 1 },
   Wizard: { mode: 'spellbook', spellsStartLevel: 1 },
@@ -59,21 +57,13 @@ const CASTER: Record<
 
 /** Cantrip count at end of each level (index 0 = level 1) */
 const CANTRIPS: Partial<Record<string, number[]>> = {
-  Artificer: [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+  Artificer: [2,2,2,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4],
   Bard: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-  Cleric: [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6],
-  Druid: [2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6],
+  Cleric: [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+  Druid: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
   Sorcerer: [4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
-  Warlock: [2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-  Wizard: [3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-};
-
-/** Spells known (1st+) at end of each level — known casters & Ranger (0 at L1) */
-const SPELLS_KNOWN: Partial<Record<string, number[]>> = {
-  Bard: [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 22],
-  Sorcerer: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 16],
-  Warlock: [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 15, 15, 16, 16, 16, 16],
-  Ranger: [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11],
+  Warlock: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+  Wizard: [3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
 };
 
 /** Wizard spellbook size (6 + 2 per wizard level after 1st) at end of each level */
@@ -81,7 +71,7 @@ const WIZARD_BOOK: number[] = Array.from({ length: 20 }, (_, i) => 6 + 2 * i);
 
 /**
  * 2024 PHB — “Prepared Spells” column (how many level 1+ spells can be on your prepared list).
- * Index 0 = character level 1. Bard / Cleric / Druid / Sorcerer share the same progression.
+ * Index 0 = character level 1. Bard / Cleric / Druid share the same progression.
  */
 const PHB2024_SHARED_PREPARED: number[] = [
   4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
@@ -104,9 +94,10 @@ const PHB2024_PREPARED_BY_CLASS: Record<string, number[]> = {
   Bard: PHB2024_SHARED_PREPARED,
   Cleric: PHB2024_SHARED_PREPARED,
   Druid: PHB2024_SHARED_PREPARED,
-  Sorcerer: PHB2024_SHARED_PREPARED,
+  Sorcerer: [2, 4, ...PHB2024_SHARED_PREPARED.slice(2)],
   Wizard: PHB2024_WIZARD_PREPARED,
   Warlock: PHB2024_WARLOCK_PREPARED,
+  Artificer: PHB2024_HALF_CASTER_PREPARED,
   Paladin: PHB2024_HALF_CASTER_PREPARED,
   Ranger: PHB2024_HALF_CASTER_PREPARED,
 };
@@ -119,7 +110,7 @@ export function getPhb2024CantripBudget(className: string, level: number): numbe
   return row[idx] ?? null;
 }
 
-/** Prepared level-1+ spell list size (2024 PHB). Artificer is not in core PHB — returns null. */
+/** Prepared level-1+ spell list size (2024 PHB). Includes the 2025 Artificer. */
 export function getPhb2024PreparedSpellBudget(className: string, level: number): number | null {
   const row = PHB2024_PREPARED_BY_CLASS[className];
   if (!row?.length) return null;
@@ -166,7 +157,7 @@ export function getLevelUpSpellPicks(
 
   if (meta.mode === 'known') {
     const cantrips = deltaCumulative(fromLevel, toLevel, CANTRIPS[className] ?? []);
-    const spells = deltaCumulative(fromLevel, toLevel, SPELLS_KNOWN[className] ?? []);
+    const spells = deltaCumulative(fromLevel, toLevel, PHB2024_PREPARED_BY_CLASS[className] ?? []);
     if (cantrips === 0 && spells === 0) {
       if (!swapFlags.allowCantripSwap && !swapFlags.allowSpellSwap) return none;
       const tierNote = slotTierUp
@@ -190,7 +181,7 @@ export function getLevelUpSpellPicks(
       mode: 'known',
       maxSpellLevel,
       blurb:
-        `Choose new spells known from the ${className} list (see rules.pdf).${tierNote} Whenever you gain a level you may also replace one cantrip and (for this class) swap one spell on your list.`,
+        `Choose new prepared spells from the ${className} list (see rules.pdf).${tierNote} Whenever you gain a level you may also replace one cantrip and (for this class) swap one spell on your list.`,
       ...swapFlags,
     };
   }
@@ -221,7 +212,7 @@ export function getLevelUpSpellPicks(
       mode: 'spellbook',
       maxSpellLevel,
       blurb:
-        `Add ${spells} spell(s) to your spellbook (Wizard: typically 2 per level) and any new cantrips.${tierNote} You may replace one cantrip when you gain a level.`,
+        `Add ${spells} spell(s) to your spellbook (Wizard: typically 2 per level) and any new cantrips.${tierNote}${swapFlags.allowCantripSwap ? ' You may replace one cantrip when you gain a level.' : ''}`,
       ...swapFlags,
     };
   }
@@ -229,12 +220,8 @@ export function getLevelUpSpellPicks(
   if (meta.mode === 'prepared') {
     if (toLevel < meta.spellsStartLevel) return none;
     const cantrips = deltaCumulative(fromLevel, toLevel, CANTRIPS[className] ?? []);
-    /** One new spell “slot” on the sheet per level once spellcasting is online (full list in book; you track favorites here). */
-    let spells = 0;
-    if (toLevel >= meta.spellsStartLevel) {
-      spells = toLevel - Math.max(fromLevel, meta.spellsStartLevel - 1);
-    }
-    const spellsCapped = Math.max(0, spells);
+    const table = PHB2024_PREPARED_BY_CLASS[className];
+    const spellsCapped = table ? deltaCumulative(fromLevel, toLevel, table) : 0;
     if (cantrips === 0 && spellsCapped === 0) {
       if (!swapFlags.allowCantripSwap) return none;
       const tierNote = slotTierUp

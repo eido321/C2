@@ -1,3 +1,6 @@
+import { useDialog } from '@/lib/useDialog';
+import { getPhb2024PreparedSpellBudget } from '@/data/spellLevelUp';
+import { resources } from '@/lib/resources';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -26,7 +29,9 @@ import { FEAT_LIST, FeatTemplate } from '@/data/feats';
 import { CLASS_FEATURES, getFeaturesForLevel } from '@/data/levelData';
 import { SPELL_LIST } from '@/data/spells';
 import { SPELL_CLASS_MAP } from '@/data/spellClasses';
-import { ARMOR_LIST, computeAC } from '@/data/armor';
+import { applyGrants, grantedNames } from '@/lib/grants';
+import { defense } from '@/lib/defense';
+import { ARMOR_LIST } from '@/data/armor';
 import {
   BACKGROUND_GOLD_INSTEAD_GP,
   CLASS_GOLD_INSTEAD_GP,
@@ -80,15 +85,15 @@ interface ClassMeta {
 }
 
 const CLASS_META: Record<string, ClassMeta> = {
-  Artificer:  { hitDie:'d8',  saves:['int','con'], availableSkills:['Arcana','History','Investigation','Medicine','Nature','Perception','Sleight of Hand'], numSkills:2, spellAbility:'int', description:'Master inventor who creates magical gadgets and infusions', cardAccent:'border-l-amber-500',   cantripCount:2, knownCount:null,  spellcastingType:'prepared',  spellsStartLevel:1 },
+  Artificer:  { hitDie:'d8',  saves:['int','con'], availableSkills:['Arcana','History','Investigation','Medicine','Nature','Perception','Sleight of Hand'], numSkills:2, spellAbility:'int', description:'Master inventor who creates magical gadgets and replicated magic items', cardAccent:'border-l-amber-500',   cantripCount:2, knownCount:null,  spellcastingType:'prepared',  spellsStartLevel:1 },
   Barbarian:  { hitDie:'d12', saves:['str','con'], availableSkills:['Animal Handling','Athletics','Intimidation','Nature','Perception','Survival'],           numSkills:2, spellAbility:null, description:'Primal warrior who channels rage into devastating power',       cardAccent:'border-l-rose-500',     cantripCount:0, knownCount:0,     spellcastingType:'none',      spellsStartLevel:99 },
   Bard:       { hitDie:'d8',  saves:['dex','cha'], availableSkills:ALL_SKILLS,                                                                                numSkills:3, spellAbility:'cha', description:'Inspiring performer whose magic flows from artistic soul',   cardAccent:'border-l-fuchsia-500',   cantripCount:2, knownCount:4,     spellcastingType:'known',     spellsStartLevel:1 },
   Cleric:     { hitDie:'d8',  saves:['wis','cha'], availableSkills:['History','Insight','Medicine','Persuasion','Religion'],                                  numSkills:2, spellAbility:'wis', description:'Divine agent who wields the power of the gods',            cardAccent:'border-l-yellow-500', cantripCount:3, knownCount:null, spellcastingType:'prepared',  spellsStartLevel:1 },
   Druid:      { hitDie:'d8',  saves:['int','wis'], availableSkills:['Arcana','Animal Handling','Insight','Medicine','Nature','Perception','Religion','Survival'], numSkills:2, spellAbility:'wis', description:'Guardian of nature who wields primal magic',          cardAccent:'border-l-emerald-500', cantripCount:2, knownCount:null,  spellcastingType:'prepared',  spellsStartLevel:1 },
   Fighter:    { hitDie:'d10', saves:['str','con'], availableSkills:['Acrobatics','Animal Handling','Athletics','History','Insight','Intimidation','Perception','Survival'], numSkills:2, spellAbility:null, description:'Versatile warrior skilled in every aspect of combat', cardAccent:'border-l-slate-400', cantripCount:0, knownCount:0, spellcastingType:'none', spellsStartLevel:99 },
   Monk:       { hitDie:'d8',  saves:['str','dex'], availableSkills:['Acrobatics','Athletics','History','Insight','Religion','Stealth'],                       numSkills:2, spellAbility:null, description:'Master of martial arts who harnesses mystical ki energy',    cardAccent:'border-l-cyan-500',   cantripCount:0, knownCount:0,     spellcastingType:'none',      spellsStartLevel:99 },
-  Paladin:    { hitDie:'d10', saves:['wis','cha'], availableSkills:['Athletics','Insight','Intimidation','Medicine','Persuasion','Religion'],                 numSkills:2, spellAbility:'cha', description:'Holy warrior bound by a sacred oath to a divine cause',   cardAccent:'border-l-violet-500', cantripCount:0, knownCount:null, spellcastingType:'prepared',  spellsStartLevel:2 },
-  Ranger:     { hitDie:'d10', saves:['str','dex'], availableSkills:['Animal Handling','Athletics','Insight','Investigation','Nature','Perception','Stealth','Survival'], numSkills:3, spellAbility:'wis', description:'Skilled hunter and tracker who excels in the wilderness', cardAccent:'border-l-lime-500', cantripCount:0, knownCount:2, spellcastingType:'known', spellsStartLevel:2 },
+  Paladin:    { hitDie:'d10', saves:['wis','cha'], availableSkills:['Athletics','Insight','Intimidation','Medicine','Persuasion','Religion'],                 numSkills:2, spellAbility:'cha', description:'Holy warrior bound by a sacred oath to a divine cause',   cardAccent:'border-l-violet-500', cantripCount:0, knownCount:null, spellcastingType:'prepared',  spellsStartLevel:1 },
+  Ranger:     { hitDie:'d10', saves:['str','dex'], availableSkills:['Animal Handling','Athletics','Insight','Investigation','Nature','Perception','Stealth','Survival'], numSkills:3, spellAbility:'wis', description:'Skilled hunter and tracker who excels in the wilderness', cardAccent:'border-l-lime-500', cantripCount:0, knownCount:2, spellcastingType:'prepared', spellsStartLevel:1 },
   Rogue:      { hitDie:'d8',  saves:['dex','int'], availableSkills:['Acrobatics','Athletics','Deception','Insight','Intimidation','Investigation','Perception','Performance','Persuasion','Sleight of Hand','Stealth'], numSkills:4, spellAbility:null, description:'Cunning trickster who strikes swiftly from the shadows', cardAccent:'border-l-zinc-500', cantripCount:0, knownCount:0, spellcastingType:'none', spellsStartLevel:99 },
   Sorcerer:   { hitDie:'d6',  saves:['con','cha'], availableSkills:['Arcana','Deception','Insight','Intimidation','Persuasion','Religion'],                   numSkills:2, spellAbility:'cha', description:'Spellcaster born with innate power running through their blood', cardAccent:'border-l-orange-500', cantripCount:4, knownCount:2, spellcastingType:'known', spellsStartLevel:1 },
   Warlock:    { hitDie:'d8',  saves:['wis','cha'], availableSkills:['Arcana','Deception','History','Intimidation','Investigation','Nature','Religion'],        numSkills:2, spellAbility:'cha', description:'Magic wielder who made a pact with a powerful otherworldly entity', cardAccent:'border-l-purple-500', cantripCount:2, knownCount:2, spellcastingType:'known', spellsStartLevel:1 },
@@ -206,6 +211,11 @@ interface Props {
 export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, onClose }) => {
   const [step, setStep] = useState(0); // 0 = welcome
   const [s, setS] = useState<WizardState>(INIT);
+  const standards=['Common Sign Language','Draconic','Dwarvish','Elvish','Giant','Gnomish','Goblin','Halfling','Orc'];
+  const [artisan,setArtisan]=useState("Smith's Tools");
+  const [languages,setLanguages]=useState(['Dwarvish','Elvish','Giant']);
+  const knownLanguages=['Common',...languages.slice(0,s.className==='Rogue'?3:2),...(s.className==='Druid'?['Druidic']:s.className==='Rogue'?["Thieves' Cant"]:[])];
+  const baseSpeed=s.chosenLineage?.name==='Wood Elf'?35:s.race?.speed??30;
 
   // Keep Crafter-related sub-choices valid when switching feats/backgrounds.
   useEffect(() => {
@@ -224,6 +234,9 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
 
   // Whether the chosen class has a spells step
   const classMeta = CLASS_META[s.className] ?? null;
+  const originHP = (s.background?.feat === 'Tough' || s.chosenFeat?.name === 'Tough' ? toughFeatTotalHpBonus(1) : 0)
+    + (s.race?.name === 'Dwarf' ? 1 : 0);
+  const dialog = useDialog(onClose);
   const isCaster = !!classMeta && classMeta.spellcastingType !== 'none';
   /** Level 1 cantrips to pick in the wizard (Divine / Primal Order bonuses applied). */
   const wizardCantripTarget = useMemo(() => {
@@ -261,7 +274,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
   // ── Armor training gates (avoid suggesting untrained gear) ──────────────────
   const armorTraining = useMemo((): string[] => {
     // Values match `PHB_2024_ARMOR_PROFICIENCY_CATEGORIES` from the sheet side.
-    // This is used only to gate the wizard's equipment suggestions/picks.
+    // Persist the same training used by the equipment picker.
     const baseByClass: Record<string, string[]> = {
       Artificer: ['Light armor', 'Medium armor', 'Shields'],
       Barbarian: ['Light armor', 'Medium armor', 'Shields'],
@@ -403,6 +416,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
           if (meta.spellcastingType === 'known' && meta.spellsStartLevel === 1) {
             if (s.chosenKnownSpells.length < (meta.knownCount ?? 0)) return false;
           }
+          if (meta.spellcastingType === 'prepared' && s.chosenKnownSpells.length < (getPhb2024PreparedSpellBudget(s.className, 1) ?? 0)) return false;
           if (meta.spellcastingType === 'spellbook') {
             if (s.chosenKnownSpells.length < 6) return false;
           }
@@ -427,9 +441,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
     const conMod = getModifier(ab.con);
     const dexMod = getModifier(ab.dex);
     const hitDieMax = HIT_DIE_MAX[meta.hitDie] || 8;
-    const toughHp =
-      s.background?.feat === 'Tough' ? toughFeatTotalHpBonus(1) : 0;
-    const maxHP = hitDieMax + conMod + toughHp;
+    const maxHP = hitDieMax + conMod + originHP;
 
     const bodyArmor = effectiveStartingBodyArmor({
       startingArmorName: s.startingArmorName,
@@ -453,7 +465,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
       armors: ARMOR_LIST,
     });
     const gpRemaining = Math.max(0, walletGp - armorSpend);
-    const ac = computeAC(bodyArmor, s.startingShield, dexMod);
+    const ac = defense([{name:s.className,level:1,subclass:''}],ab,bodyArmor,s.startingShield);
 
     const bgEqSummary =
       s.backgroundEquipmentChoice === 'package'
@@ -461,7 +473,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
         : `${BACKGROUND_GOLD_INSTEAD_GP} GP (forgo background equipment)`;
     const classEqSummary =
       s.classEquipmentChoice === 'package'
-        ? `Starting equipment (+${CLASS_PACK_EXTRA_GP[s.className] ?? 0} GP in pouch)`
+        ? s.className==='Artificer' ? 'Studded Leather, Dagger, Thieves’ Tools, Tinker’s Tools, Dungeoneer’s Pack (+16 GP)' : `Starting equipment (+${CLASS_PACK_EXTRA_GP[s.className] ?? 0} GP in pouch)`
         : `Starting gold (${CLASS_GOLD_INSTEAD_GP[s.className] ?? 100} GP — PHB class option)`;
     const armorSummary = [
       bodyArmor ? bodyArmor : 'Unarmored',
@@ -609,18 +621,18 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
           range: tmpl?.range ?? '—',
           description: tmpl?.description ?? '',
           components: tmpl?.components ?? { v: true, s: true, m: false },
-          isRitual: false,
+          isRitual: tmpl?.isRitual ?? false,
           isConcentration: tmpl?.isConcentration ?? false,
         };
       });
-      const classKnown = s.chosenKnownSpells.map((name) => {
+      const classKnown = s.chosenKnownSpells.map((name, index) => {
         const tmpl = SPELL_LIST.find((sp) => sp.name === name);
         const id = Math.random().toString(36).substr(2, 9);
         return {
           id,
           name,
           level: tmpl?.level ?? 1,
-          prepared: true,
+          prepared: s.className !== 'Wizard' || index < 4,
           castingTime: tmpl?.castingTime ?? '1 Action',
           range: tmpl?.range ?? '—',
           description: tmpl?.description ?? '',
@@ -643,7 +655,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
           range: tmpl?.range ?? '—',
           description: tmpl?.description ?? '',
           components: tmpl?.components ?? { v: true, s: true, m: false },
-          isRitual: false,
+          isRitual: tmpl?.isRitual ?? false,
           isConcentration: tmpl?.isConcentration ?? false,
         };
       });
@@ -659,7 +671,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
           range: tmpl?.range ?? '—',
           description: tmpl?.description ?? '',
           components: tmpl?.components ?? { v: true, s: true, m: false },
-          isRitual: false,
+          isRitual: tmpl?.isRitual ?? false,
           isConcentration: tmpl?.isConcentration ?? false,
         };
       });
@@ -678,7 +690,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
                 range: tmpl?.range ?? '—',
                 description: tmpl?.description ?? '',
                 components: tmpl?.components ?? { v: true, s: true, m: false },
-                isRitual: false,
+                isRitual: tmpl?.isRitual ?? false,
                 isConcentration: tmpl?.isConcentration ?? false,
               },
             ];
@@ -701,7 +713,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
                 range: tmpl?.range ?? '—',
                 description: tmpl?.description ?? '',
                 components: tmpl?.components ?? { v: true, s: true, m: false },
-                isRitual: false,
+                isRitual: tmpl?.isRitual ?? false,
                 isConcentration: tmpl?.isConcentration ?? false,
               },
             ];
@@ -743,7 +755,12 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
       proficiencyBonus: profBonus,
       abilities: ab,
       proficiencies: meta.saves as string[],
-      toolProficiencies: backgroundToolProficiencies,
+      armorProficiencies: armorTraining,
+      weaponProficiencies: ['Simple weapons', ...(
+        ['Barbarian','Fighter','Paladin','Ranger'].includes(s.className) || armorTraining.includes('Heavy armor') ||
+        (s.className==='Druid' && s.druidPrimalOrder==='warden') ? ['Martial weapons'] :
+        s.className==='Rogue' ? ['Martial weapons with Finesse or Light'] : s.className==='Monk' ? ['Martial weapons with Light'] : [])],
+      toolProficiencies: [...new Set([...(backgroundToolProficiencies??[]),...(s.className==='Rogue'?["Thieves' Tools"]:s.className==='Artificer'?["Thieves' Tools","Tinker's Tools",artisan]:[])])],
       skills,
       hp: { max: Math.max(1, maxHP), current: Math.max(1, maxHP), temp: 0 },
       ac,
@@ -751,10 +768,11 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
       equippedShield: s.startingShield,
       currency: { cp: 0, sp: 0, ep: 0, pp: 0, gp: gpRemaining },
       inventory: inventoryLines,
+      abilityUses: resources([],[{name:s.className,level:1,subclass:''}],ab),
       initiative: 0,
-      initiativeProficient: false,
-      speed: `${s.race?.speed ?? 30}ft`,
-      languages: s.race?.languages?.length ? s.race.languages.join(', ') : '',
+      initiativeProficient: s.background?.feat==="Alert" || s.chosenFeat?.name==="Alert",
+      speed: `${baseSpeed}ft`,
+      languages: knownLanguages.join(', '),
       size: resolvedSize,
       hitDice: { total: `1${meta.hitDie}`, remaining: 1 },
       classFeatures,
@@ -770,7 +788,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
             },
           }
         : {}),
-      spellcasting: builtSpellcasting,
+      spellcasting: {...builtSpellcasting, spells:applyGrants(builtSpellcasting.spells,{name:s.className,level:1,subclass:''},s.className)},
       ...(s.className === 'Druid'
         ? {
             wildShape: {
@@ -805,6 +823,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
     setJsonImportError(null);
     if (!file) return;
     try {
+      if (file.size > 16 * 1024 * 1024) throw Error('Choose a character file smaller than 16 MB.');
       const text = await file.text();
       const char = parseCharacterFromJsonText(text);
       onConfirm({
@@ -949,7 +968,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="font-black text-sm text-zinc-100">{cls}</span>
+                <span className="font-black text-sm text-zinc-100">{cls}{cls === "Artificer" ? " · 2025" : ""}</span>
                 {isSelected && <Check size={14} className="text-accent shrink-0" />}
               </div>
               <div className="text-[10px] text-zinc-500 mt-0.5">{m.hitDie} · {m.saves.map(a => AB_SHORT[a]).join('/')}</div>
@@ -997,7 +1016,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
                       'rounded-lg border px-2 py-2 text-left text-[11px] font-bold transition-colors',
                       s.clericDivineOrder === o.id
                         ? 'border-violet-500 bg-zinc-800 text-zinc-100 ring-1 ring-violet-400/35'
-                        : 'border-zinc-600 bg-zinc-800/70 text-zinc-300 hover:border-zinc-500',
+                        : 'border-border bg-surface text-ink hover:border-accent',
                     )}
                   >
                     {o.label}
@@ -1166,7 +1185,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
   const StepSpecies = (
     <div>
       <SectionTitle>Choose your species</SectionTitle>
-      <Hint>Your species determines your innate traits, size, speed, and languages.</Hint>
+      <Hint>Choose a species and two standard languages in addition to Common.</Hint>
 
       <div className="grid grid-cols-2 gap-2 mb-4">
         {RACE_LIST.map(race => {
@@ -1199,7 +1218,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
           <div className="flex gap-3">
             <div className="bg-white border border-slate-100 rounded-lg px-3 py-1.5 text-center">
               <div className="text-[9px] font-black uppercase text-slate-400">Speed</div>
-              <div className="text-sm font-black text-accent">{s.race.speed}ft</div>
+              <div className="text-sm font-black text-accent">{baseSpeed}ft</div>
             </div>
             <div className="bg-white border border-slate-100 rounded-lg px-3 py-1.5 text-center">
               <div className="text-[9px] font-black uppercase text-slate-400">Size</div>
@@ -1207,10 +1226,19 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
             </div>
             <div className="bg-white border border-slate-100 rounded-lg px-3 py-1.5">
               <div className="text-[9px] font-black uppercase text-slate-400">Languages</div>
-              <div className="text-[10px] font-bold text-slate-700">{s.race.languages.join(', ')}</div>
+              <div className="text-[10px] font-bold text-slate-700">{knownLanguages.join(', ')}</div>
             </div>
           </div>
 
+          <fieldset className="grid sm:grid-cols-2 gap-2">
+            <legend className="text-xs font-bold mb-2">Standard languages · Common plus two{s.className==='Rogue'?' and one Rogue language':''}</legend>
+            {s.className==='Artificer' && <label>Additional artisan’s tools<input className="p-2 bg-surface border rounded" value={artisan} onChange={e=>setArtisan(e.target.value)}/></label>}
+            {languages.slice(0,s.className==='Rogue'?3:2).map((lang,i)=><select key={i} aria-label={'Language '+(i+1)} value={lang}
+              className="rounded-lg border border-border bg-surface p-2 text-sm"
+              onChange={e=>setLanguages(languages.map((v,j)=>i===j?e.target.value:v===e.target.value?lang:v))}>
+              {standards.map(name=><option key={name} disabled={languages.some((v,j)=>j!==i&&v===name&&(j<2||s.className==='Rogue'))}>{name}</option>)}
+            </select>)}
+          </fieldset>
           {/* Size choice */}
           {(s.race.sizeChoices?.length ?? 0) > 0 && (
             <div>
@@ -1357,7 +1385,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
               {s.chosenFeat?.name.startsWith('Magic Initiate') && (() => {
                 const cls = s.chosenFeat!.name.match(/\((\w+)\)/)?.[1] ?? '';
                 const cantripPool = SPELL_LIST.filter(sp =>
-                  sp.level === 0 && (SPELL_CLASS_MAP[sp.name] ?? []).includes(cls)
+                  sp.level === 0 && !(s.className==='Artificer'&&sp.name==='Mending') && (SPELL_CLASS_MAP[sp.name] ?? []).includes(cls)
                 ).map(sp => sp.name).sort();
                 const spellPool = SPELL_LIST.filter(sp =>
                   sp.level === 1 && (SPELL_CLASS_MAP[sp.name] ?? []).includes(cls)
@@ -1902,13 +1930,13 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
                 <div className="w-24 text-xs font-black text-slate-700">{AB_FULL[ab]}</div>
                 <button
                   onClick={() => canDec && upd({ abilities: { ...s.abilities, [ab]: val - 1 } })}
-                  disabled={!canDec}
+                  aria-label={"Decrease " + ab} disabled={!canDec}
                   className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center disabled:opacity-30 hover:border-accent transition-all"
                 ><Minus size={12} /></button>
                 <div className="w-8 text-center font-black text-sm text-slate-800">{val}</div>
                 <button
                   onClick={() => canInc && upd({ abilities: { ...s.abilities, [ab]: val + 1 } })}
-                  disabled={!canInc}
+                  aria-label={"Increase " + ab} disabled={!canInc}
                   className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center disabled:opacity-30 hover:border-accent transition-all"
                 ><Plus size={12} /></button>
                 <div className="text-[10px] text-slate-400 ml-1">cost: {PB_COST[val]}</div>
@@ -1965,7 +1993,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
   const spellStepMeta = classMeta;
   const spellAbility = getDefaultSpellcastingAbility(s.className);
   const spellMod = getModifier(finalAbilities[spellAbility]);
-  const preparedCap = spellMod + 1; // level 1: mod + 1
+  const preparedCap = getPhb2024PreparedSpellBudget(s.className, 1) ?? spellMod;
 
   // Spell lists filtered by class
   const classCantrips = SPELL_LIST
@@ -1973,7 +2001,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const classSpells1 = SPELL_LIST
-    .filter(sp => sp.level === 1 && (SPELL_CLASS_MAP[sp.name] ?? []).includes(s.className))
+    .filter(sp => sp.level === 1 && !grantedNames({name:s.className,level:1,subclass:''}).includes(sp.name) && (SPELL_CLASS_MAP[sp.name] ?? []).includes(s.className))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   // For prepared casters: how many they can prepare at level 1
@@ -1983,8 +2011,8 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
     if (!spellStepMeta) return '';
     switch (spellStepMeta.spellcastingType) {
       case 'known':    return `Choose ${spellStepMeta.knownCount} spell${(spellStepMeta.knownCount ?? 0) !== 1 ? 's' : ''} known`;
-      case 'prepared': return `Choose up to ${preparedTarget} spell${preparedTarget !== 1 ? 's' : ''} to prepare (${AB_SHORT[spellAbility]} mod ${spellMod >= 0 ? '+' : ''}${spellMod} + level 1)`;
-      case 'spellbook': return `Choose 6 spells for your Spellbook — you can prepare ${preparedTarget} of them`;
+      case 'prepared': return `Choose ${preparedTarget} spells to prepare`;
+      case 'spellbook': return `Choose 6 spells for your Spellbook — the first ${preparedTarget} start prepared. Change these in Spellbook.`;
       default: return '';
     }
   })();
@@ -2335,7 +2363,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
     classEquipmentChoice: s.classEquipmentChoice,
     className: s.className,
   });
-  const reviewAc = computeAC(reviewBodyArmor, s.startingShield, dexMod);
+  const reviewAc = defense([{name:s.className,level:1,subclass:''}],ab,reviewBodyArmor,s.startingShield);
   const reviewWallet = s.background && s.className
     ? computeStartingWalletGp({
         backgroundEquipmentChoice: s.backgroundEquipmentChoice,
@@ -2394,9 +2422,9 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
           <div className="bg-slate-50 border border-slate-100 rounded-xl p-4 space-y-1">
             <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2">Combat</div>
             {[
-              { l: 'Max HP',    v: String(Math.max(1, hitDieMax + conMod)) },
+              { l: 'Max HP',    v: String(Math.max(1, hitDieMax + conMod + originHP)) },
               { l: 'AC',        v: String(reviewAc) },
-              { l: 'Speed',     v: `${s.race?.speed ?? 30}ft` },
+              { l: 'Speed',     v: `${baseSpeed}ft` },
               { l: 'Size',      v: s.chosenSize || (s.race?.size.split(' ')[0] ?? 'Medium') },
               { l: 'Hit Die',   v: `1${clsMeta?.hitDie ?? 'd8'}` },
               { l: 'Gold (GP)', v: String(reviewGp) },
@@ -2489,7 +2517,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
   const isLastStep = step === TOTAL_STEPS;
 
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div {...dialog} aria-label="Create character" className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
 
         {/* Header */}
@@ -2500,7 +2528,7 @@ export const CharacterCreationWizard: React.FC<Props> = ({ onConfirm, onBlank, o
               {step === 0 ? 'New Character' : `Step ${step} of ${TOTAL_STEPS} — ${STEP_META[step - 1].label}`}
             </span>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
+          <button aria-label="Cancel creation" onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
             <X size={18} />
           </button>
         </div>

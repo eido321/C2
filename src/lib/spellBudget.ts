@@ -1,7 +1,5 @@
 import type { Ability, Character, Spell } from '@/types';
 import { getPhb2024CantripBudget, getPhb2024PreparedSpellBudget } from '@/data/spellLevelUp';
-import { getPreparedSpellCap } from '@/lib/reconcileCharacterLevel';
-import { getModifier } from '@/lib/utils';
 
 /** True if this spell should not count toward class cantrip / leveled prepared limits. */
 export function isSpellExemptFromClassBudget(spell: Spell, character: Character): boolean {
@@ -148,8 +146,6 @@ export interface SpellBudgetSummary {
 export function getSpellBudgetSummary(c: Character): SpellBudgetSummary {
   const cls = c.class;
   const lvl = c.level;
-  const spellAb = c.spellcasting.ability as Ability;
-  const spellMod = getModifier(c.abilities[spellAb]);
   const prof = c.proficiencyBonus ?? 2;
 
   const baseCantrip = getPhb2024CantripBudget(cls, lvl);
@@ -164,10 +160,7 @@ export function getSpellBudgetSummary(c: Character): SpellBudgetSummary {
   ).length;
   const cantripsCountingTowardCap = cantrips.length - cantripsExemptOnSheet;
 
-  let preparedCap: number | null = getPhb2024PreparedSpellBudget(cls, lvl);
-  if (preparedCap == null && cls === 'Artificer') {
-    preparedCap = getPreparedSpellCap(cls, spellMod, lvl);
-  }
+  const preparedCap = getPhb2024PreparedSpellBudget(cls, lvl);
 
   const preparedSubclassExemptBonus = getPreparedExemptBonusFromSubclassFeatures(c);
   const preparedExemptBonusHint =

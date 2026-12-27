@@ -1,0 +1,87 @@
+[WebServer] (node:17724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 60 tests using 3 workers
+
+(node:31560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31460) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  3 tests\browser.spec.mjs:21:1 › new sheet → fixed HP → subclass → CON → JSON and PDF (2.2s)
+RESULT {"cls":"Fighter","sub":"Champion","prepared":0,"cantrips":0,"extras":[],"steps":[{"level":1,"hp":16,"spells":[],"slots":[]},{"level":2,"hp":28,"spells":[],"slots":[]},{"level":3,"hp":40,"spells":[],"slots":[]},{"level":4,"hp":52,"spells":[],"slots":[]},{"level":5,"hp":64,"spells":[],"slots":[]}]}
+  ok  1 tests\novice.spec.mjs:11:58 › Builder through 5 Fighter (2.8s)
+  ok  4 tests\browser.spec.mjs:55:1 › recover corrupt data and blocked saves (816ms)
+  ok  6 tests\browser.spec.mjs:64:1 › two tabs cannot silently overwrite a newer roster (707ms)
+  ok  2 tests\accounts.spec.mjs:39:1 › registration, guest copy, autosave, sign-out, isolation, remote reload and conflict (4.2s)
+  ok  8 tests\accounts.spec.mjs:66:1 › Google verification boundary, session binding, invalid credentials and sign-out (60ms)
+RESULT {"cls":"Rogue","sub":"Arcane Trickster","prepared":4,"cantrips":3,"extras":[],"steps":[{"level":1,"hp":14,"spells":[],"slots":[]},{"level":2,"hp":25,"spells":[],"slots":[]},{"level":3,"hp":36,"spells":["Acid Splash","Blade Ward","Alarm","Burning Hands","Charm Person","Mage Hand"],"slots":[2]},{"level":4,"hp":47,"spells":["Acid Splash","Blade Ward","Alarm","Burning Hands","Charm Person","Mage Hand","Chromatic Orb"],"slots":[3]},{"level":5,"hp":58,"spells":["Acid Splash","Blade Ward","Alarm","Burning Hands","Charm Person","Mage Hand","Chromatic Orb"],"slots":[3]}]}
+  ok  5 tests\novice.spec.mjs:11:58 › Builder through 5 Rogue (2.8s)
+RESULT {"cls":"Druid","sub":"Circle of the Moon","prepared":9,"cantrips":4,"extras":["Entangle"],"steps":[{"level":1,"hp":14,"spells":["Druidcraft","Elementalism","Animal Friendship","Charm Person","Create or Destroy Water","Cure Wounds","Speak with Animals"],"slots":[2]},{"level":2,"hp":25,"spells":["Druidcraft","Elementalism","Animal Friendship","Charm Person","Create or Destroy Water","Cure Wounds","Speak with Animals","Detect Magic"],"slots":[3]},{"level":3,"hp":36,"spells":["Druidcraft","Elementalism","Animal Friendship","Charm Person","Create or Destroy Water","Cure Wounds","Speak with Animals","Detect Magic","Aid","Moonbeam","Starry Wisp"],"slots":[4,2]},{"level":4,"hp":47,"spells":["Druidcraft","Elementalism","Animal Friendship","Charm Person","Create or Destroy Water","Cure Wounds","Speak with Animals","Detect Magic","Aid","Moonbeam","Starry Wisp","Guidance","Animal Messenger"],"slots":[4,3]},{"level":5,"hp":58,"spells":["Druidcraft","Elementalism","Animal Friendship","Charm Person","Create or Destroy Water","Cure Wounds","Speak with Animals","Detect Magic","Aid","Moonbeam","Starry Wisp","Guidance","Animal Messenger","Augury","Aura of Vitality","Conjure Animals"],"slots":[4,3,2]}]}
+  ok  9 tests\novice.spec.mjs:11:58 › Builder through 5 Druid (6.5s)
+RESULT {"cls":"Wizard","sub":"Evoker","prepared":9,"cantrips":4,"extras":[],"steps":[{"level":1,"hp":12,"spells":["Acid Splash","Blade Ward","Chill Touch","Alarm","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Comprehend Languages"],"slots":[2]},{"level":2,"hp":22,"spells":["Acid Splash","Blade Ward","Chill Touch","Alarm","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Comprehend Languages","Detect Magic","Disguise Self"],"slots":[3]},{"level":3,"hp":32,"spells":["Acid Splash","Blade Ward","Chill Touch","Alarm","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Comprehend Languages","Detect Magic","Disguise Self","Alter Self","Arcane Lock"],"slots":[4,2]},{"level":4,"hp":42,"spells":["Acid Splash","Blade Ward","Chill Touch","Alarm","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Comprehend Languages","Detect Magic","Disguise Self","Alter Self","Arcane Lock","Dancing Lights","Arcane Vigor","Augury"],"slots":[4,3]},{"level":5,"hp":52,"spells":["Acid Splash","Blade Ward","Chill Touch","Alarm","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Comprehend Languages","Detect Magic","Disguise Self","Alter Self","Arcane Lock","Dancing Lights","Arcane Vigor","Augury","Animate Dead","Bestow Curse"],"slots":[4,3,2]}]}
+  ok 10 tests\novice.spec.mjs:11:58 › Builder through 5 Wizard (4.1s)
+RESULT {"cls":"Barbarian","sub":"Path of the Berserker","prepared":0,"cantrips":0,"extras":[],"steps":[{"level":1,"hp":18,"spells":[],"slots":[]},{"level":2,"hp":31,"spells":[],"slots":[]},{"level":3,"hp":44,"spells":[],"slots":[]},{"level":4,"hp":57,"spells":[],"slots":[]},{"level":5,"hp":70,"spells":[],"slots":[]}]}
+  ok 11 tests\novice.spec.mjs:11:58 › Builder through 5 Barbarian (2.0s)
+RESULT {"cls":"Bard","sub":"College of Valor","prepared":9,"cantrips":3,"extras":[],"steps":[{"level":1,"hp":14,"spells":["Blade Ward","Dancing Lights","Animal Friendship","Bane","Charm Person","Color Spray"],"slots":[2]},{"level":2,"hp":25,"spells":["Blade Ward","Dancing Lights","Animal Friendship","Bane","Charm Person","Color Spray","Command"],"slots":[3]},{"level":3,"hp":36,"spells":["Blade Ward","Dancing Lights","Animal Friendship","Bane","Charm Person","Color Spray","Command","Aid"],"slots":[4,2]},{"level":4,"hp":47,"spells":["Blade Ward","Dancing Lights","Animal Friendship","Bane","Charm Person","Color Spray","Command","Aid","Friends","Animal Messenger"],"slots":[4,3]},{"level":5,"hp":58,"spells":["Blade Ward","Dancing Lights","Animal Friendship","Bane","Charm Person","Color Spray","Command","Aid","Friends","Animal Messenger","Bestow Curse","Blindness/Deafness"],"slots":[4,3,2]}]}
+  ok 12 tests\novice.spec.mjs:11:58 › Builder through 5 Bard (2.9s)
+Axe []
+  ok  7 tests\browser.spec.mjs:71:1 › rules, wizard, keyboard, both themes and all default sections (18.3s)
+  ok 14 tests\browser.spec.mjs:93:1 › rolled HP, refresh mid-flow, cap and undo deletion (953ms)
+  ok 15 tests\browser.spec.mjs:104:1 › guided dwarf fighter with Tough and point buy (1.4s)
+RESULT {"cls":"Cleric","sub":"Life Domain","prepared":9,"cantrips":4,"extras":["Healing Word","Sanctuary"],"steps":[{"level":1,"hp":14,"spells":["Guidance","Light","Mending","Bane","Bless","Command","Create or Destroy Water"],"slots":[2]},{"level":2,"hp":25,"spells":["Guidance","Light","Mending","Bane","Bless","Command","Create or Destroy Water","Cure Wounds"],"slots":[3]},{"level":3,"hp":36,"spells":["Guidance","Light","Mending","Bane","Bless","Command","Create or Destroy Water","Cure Wounds","Augury","Aid","Lesser Restoration"],"slots":[4,2]},{"level":4,"hp":47,"spells":["Guidance","Light","Mending","Bane","Bless","Command","Create or Destroy Water","Cure Wounds","Augury","Aid","Lesser Restoration","Resistance","Blindness/Deafness"],"slots":[4,3]},{"level":5,"hp":58,"spells":["Guidance","Light","Mending","Bane","Bless","Command","Create or Destroy Water","Cure Wounds","Augury","Aid","Lesser Restoration","Resistance","Blindness/Deafness","Animate Dead","Aura of Vitality","Mass Healing Word","Revivify"],"slots":[4,3,2]}]}
+  ok 13 tests\novice.spec.mjs:11:58 › Builder through 5 Cleric (4.1s)
+  ok 16 tests\browser.spec.mjs:117:3 › Wizard spell selection offline (954ms)
+  ok 18 tests\browser.spec.mjs:117:3 › Warlock spell selection offline (1.1s)
+RESULT {"cls":"Monk","sub":"Warrior of the Open Hand","prepared":0,"cantrips":0,"extras":[],"steps":[{"level":1,"hp":14,"spells":[],"slots":[]},{"level":2,"hp":25,"spells":[],"slots":[]},{"level":3,"hp":36,"spells":[],"slots":[]},{"level":4,"hp":47,"spells":[],"slots":[]},{"level":5,"hp":58,"spells":[],"slots":[]}]}
+  ok 17 tests\novice.spec.mjs:11:58 › Builder through 5 Monk (2.2s)
+  ok 19 tests\browser.spec.mjs:117:3 › Paladin spell selection offline (968ms)
+  ok 21 tests\browser.spec.mjs:117:3 › Ranger spell selection offline (1.1s)
+  ok 22 tests\browser.spec.mjs:117:3 › Sorcerer spell selection offline (1.0s)
+RESULT {"cls":"Paladin","sub":"Oath of Devotion","prepared":6,"cantrips":0,"extras":[],"steps":[{"level":1,"hp":16,"spells":["Bless","Command"],"slots":[2]},{"level":2,"hp":28,"spells":["Bless","Command","Compelled Duel","Divine Smite"],"slots":[2]},{"level":3,"hp":40,"spells":["Bless","Command","Compelled Duel","Divine Smite","Cure Wounds","Protection from Evil and Good","Shield of Faith"],"slots":[3]},{"level":4,"hp":52,"spells":["Bless","Command","Compelled Duel","Divine Smite","Cure Wounds","Protection from Evil and Good","Shield of Faith","Detect Evil and Good"],"slots":[3]},{"level":5,"hp":64,"spells":["Bless","Command","Compelled Duel","Divine Smite","Cure Wounds","Protection from Evil and Good","Shield of Faith","Detect Evil and Good","Detect Magic","Aid","Zone of Truth","Find Steed"],"slots":[4,2]}]}
+  ok 20 tests\novice.spec.mjs:11:58 › Builder through 5 Paladin (2.8s)
+  ok 23 tests\browser.spec.mjs:141:3 › guided progression Fighter (1.7s)
+RESULT {"cls":"Ranger","sub":"Hunter","prepared":6,"cantrips":0,"extras":[],"steps":[{"level":1,"hp":16,"spells":["Alarm","Animal Friendship","Hunter’s Mark"],"slots":[2]},{"level":2,"hp":28,"spells":["Alarm","Animal Friendship","Hunter’s Mark","Cure Wounds"],"slots":[2]},{"level":3,"hp":40,"spells":["Alarm","Animal Friendship","Hunter’s Mark","Cure Wounds","Detect Magic"],"slots":[3]},{"level":4,"hp":52,"spells":["Alarm","Animal Friendship","Hunter’s Mark","Cure Wounds","Detect Magic","Detect Poison and Disease"],"slots":[3]},{"level":5,"hp":64,"spells":["Alarm","Animal Friendship","Hunter’s Mark","Cure Wounds","Detect Magic","Detect Poison and Disease","Aid"],"slots":[4,2]}]}
+  ok 24 tests\novice.spec.mjs:11:58 › Builder through 5 Ranger (2.7s)
+  ok 25 tests\browser.spec.mjs:141:3 › guided progression Barbarian (1.6s)
+  ok 27 tests\browser.spec.mjs:141:3 › guided progression Monk (1.5s)
+RESULT {"cls":"Sorcerer","sub":"Draconic Sorcery","prepared":9,"cantrips":5,"extras":["Shield"],"steps":[{"level":1,"hp":12,"spells":["Acid Splash","Blade Ward","Chill Touch","Dancing Lights","Burning Hands","Charm Person"],"slots":[2]},{"level":2,"hp":22,"spells":["Acid Splash","Blade Ward","Chill Touch","Dancing Lights","Burning Hands","Charm Person","Chromatic Orb","Color Spray"],"slots":[3]},{"level":3,"hp":35,"spells":["Acid Splash","Blade Ward","Chill Touch","Dancing Lights","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Arcane Vigor","Blindness/Deafness","Alter Self","Command","Dragon’s Breath"],"slots":[4,2]},{"level":4,"hp":46,"spells":["Acid Splash","Blade Ward","Chill Touch","Dancing Lights","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Arcane Vigor","Blindness/Deafness","Alter Self","Command","Dragon’s Breath","Elementalism","Blur"],"slots":[4,3]},{"level":5,"hp":57,"spells":["Acid Splash","Blade Ward","Chill Touch","Dancing Lights","Burning Hands","Charm Person","Chromatic Orb","Color Spray","Arcane Vigor","Blindness/Deafness","Alter Self","Command","Dragon’s Breath","Elementalism","Blur","Blink","Clairvoyance","Fear","Fly"],"slots":[4,3,2]}]}
+  ok 26 tests\novice.spec.mjs:11:58 › Builder through 5 Sorcerer (4.1s)
+  ok 28 tests\browser.spec.mjs:141:3 › guided progression Rogue (2.5s)
+  ok 30 tests\browser.spec.mjs:141:3 › guided progression Paladin (2.3s)
+  ok 31 tests\browser.spec.mjs:141:3 › guided progression Ranger (2.5s)
+RESULT {"cls":"Warlock","sub":"Fiend Patron","prepared":6,"cantrips":3,"extras":[],"steps":[{"level":1,"hp":14,"spells":["Blade Ward","Chill Touch","Armor of Agathys","Arms of Hadar"],"slots":[1]},{"level":2,"hp":25,"spells":["Blade Ward","Chill Touch","Armor of Agathys","Arms of Hadar","Bane"],"slots":[2]},{"level":3,"hp":36,"spells":["Blade Ward","Chill Touch","Armor of Agathys","Arms of Hadar","Bane","Charm Person","Burning Hands","Command","Scorching Ray","Suggestion"],"slots":[2]},{"level":4,"hp":47,"spells":["Blade Ward","Chill Touch","Armor of Agathys","Arms of Hadar","Bane","Charm Person","Burning Hands","Command","Scorching Ray","Suggestion","Eldritch Blast","Cloud of Daggers"],"slots":[2]},{"level":5,"hp":58,"spells":["Blade Ward","Chill Touch","Armor of Agathys","Arms of Hadar","Bane","Charm Person","Burning Hands","Command","Scorching Ray","Suggestion","Eldritch Blast","Cloud of Daggers","Comprehend Languages","Fireball","Stinking Cloud"],"slots":[2]}]}
+  ok 29 tests\novice.spec.mjs:11:58 › Builder through 5 Warlock (6.2s)
+RESULT {"cls":"Artificer","sub":"Alchemist","prepared":6,"cantrips":3,"extras":[],"steps":[{"level":1,"hp":14,"spells":["Acid Splash","Dancing Lights","Alarm","Cure Wounds","Mending"],"slots":[2]},{"level":2,"hp":25,"spells":["Acid Splash","Dancing Lights","Alarm","Cure Wounds","Mending","Detect Magic"],"slots":[2]},{"level":3,"hp":36,"spells":["Acid Splash","Dancing Lights","Alarm","Cure Wounds","Mending","Detect Magic","Disguise Self","Healing Word","Ray of Sickness"],"slots":[3]},{"level":4,"hp":47,"spells":["Acid Splash","Dancing Lights","Alarm","Cure Wounds","Mending","Detect Magic","Disguise Self","Healing Word","Ray of Sickness","Expeditious Retreat"],"slots":[3]},{"level":5,"hp":58,"spells":["Acid Splash","Dancing Lights","Alarm","Cure Wounds","Mending","Detect Magic","Disguise Self","Healing Word","Ray of Sickness","Expeditious Retreat","Aid","Flaming Sphere","Melf’s Acid Arrow"],"slots":[4,2]}]}
+  ok 33 tests\novice.spec.mjs:11:58 › Builder through 5 Artificer (2.7s)
+  ok 32 tests\browser.spec.mjs:141:3 › guided progression Wizard (4.6s)
+  ok 34 tests\browser.spec.mjs:141:3 › guided progression Bard (2.9s)
+  ok 35 tests\browser.spec.mjs:141:3 › guided progression Cleric (2.5s)
+  ok 36 tests\browser.spec.mjs:141:3 › guided progression Druid (2.5s)
+  ok 37 tests\browser.spec.mjs:141:3 › guided progression Sorcerer (2.8s)
+  ok 38 tests\browser.spec.mjs:141:3 › guided progression Warlock (2.4s)
+  ok 39 tests\browser.spec.mjs:141:3 › guided progression Artificer (2.3s)
+  ok 40 tests\browser.spec.mjs:179:1 › large roster, inventory and entire spell catalogue (4.0s)
+  ok 41 tests\browser.spec.mjs:216:1 › multiclass prerequisites, mixed dice, caster and pact pools, rest and reload (4.0s)
+  ok 42 tests\browser.spec.mjs:236:3 › casting subclass Arcane Trickster (1.1s)
+  ok 43 tests\browser.spec.mjs:236:3 › casting subclass Eldritch Knight (1.1s)
+  ok 44 tests\browser.spec.mjs:246:1 › optional panels edit, cancel, spend, bookmark, save and reopen (8.7s)
+  ok 45 tests\browser.spec.mjs:278:1 › pickers, equipment, shop, special item and portrait (1.9s)
+  ok 46 tests\browser.spec.mjs:303:1 › feat gates, nested Escape, CON feat and level undo (970ms)
+  ok 47 tests\browser.spec.mjs:319:1 › dragging custom features persists order (1.9s)
+  ok 48 tests\browser.spec.mjs:329:1 › Land magic preserves Wizard spells, swaps terrain and spends shape uses (1.5s)
+  ok 49 tests\browser.spec.mjs:346:1 › legacy Armorer converts by choice, plans persist and Guardian checks HP (1.4s)
+  ok 50 tests\browser.spec.mjs:361:1 › Cartographer specialization on guided advancement (883ms)
+  ok 51 tests\browser.spec.mjs:369:1 › star map and magical discoveries survive reload without spending prepared capacity (1.2s)
+  ok 52 tests\browser.spec.mjs:382:1 › Abjurer ward absorbs damage before temp and current HP (1.2s)
+  ok 53 tests\browser.spec.mjs:389:1 › hover, keyboard, Escape and tap-to-inspect help never spend resources (2.0s)
+  ok 54 tests\browser.spec.mjs:405:1 › Champion Assassin Berserker turn survives reload, surge, undo and a rest (1.9s)
+  ok 55 tests\browser.spec.mjs:418:1 › mobile Paladin Wizard ward and concentration workflow (1.4s)
+  ok 56 tests\browser.spec.mjs:435:3 › touch help › tap to inspect across tabs and dark mode (1.2s)
+  ok 57 tests\browser.spec.mjs:446:1 › Combat condition help and incapacitation apply without changing class data (1.1s)
+  ok 58 tests\browser.spec.mjs:458:1 › mobile rules library searches five indexes without changing saves (1.1s)
+  ok 59 tests\browser.spec.mjs:481:1 › Warlock learns invocations, applies temporary HP and tracks pact attacks through reload (2.6s)
+  ok 60 tests\browser.spec.mjs:501:1 › open item effects copy to inventory and creature blocks distinguish index entries (906ms)
+
+  60 passed (1.8m)

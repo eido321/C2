@@ -1,0 +1,42 @@
+
+> react-example@0.0.0 test
+> tsx --test tests/*.test.ts
+
+✔ Artificer • levels 1–20 (5.1452ms)
+✔ Barbarian • levels 1–20 (3.0092ms)
+✔ Bard • levels 1–20 (2.439ms)
+✔ Cleric • levels 1–20 (2.6776ms)
+✔ Druid • levels 1–20 (2.0389ms)
+✔ Fighter • levels 1–20 (2.0032ms)
+✔ Monk • levels 1–20 (1.6117ms)
+✔ Paladin • levels 1–20 (1.7757ms)
+✔ Ranger • levels 1–20 (1.8177ms)
+✔ Rogue • levels 1–20 (2.5143ms)
+✔ Sorcerer • levels 1–20 (2.7387ms)
+✔ Warlock • levels 1–20 (1.5411ms)
+✔ Wizard • levels 1–20 (1.5309ms)
+✔ independent slot boxes survive resync and Pact tier changes (0.458ms)
+✔ CON, minimum roll, Tough, ability modifiers, overrides (0.2051ms)
+✔ legacy imports, corrupt fields, round trip (1.255ms)
+✔ every spell resolves by canonical and legacy name (0.4657ms)
+✔ multiclass prerequisites, starting proficiencies and import invariants (2.2561ms)
+✔ shared caster levels round by class, single caster retains its own table, pact spending migrates (0.3818ms)
+✔ all PHB subclass unlocks, level 3–20 (3.0905ms)
+✔ all subclass grants map to spells and merge without duplication (2.081ms)
+✔ third caster picks are based on subclass level (0.3483ms)
+✔ Wild Shape and Moon caps (0.253ms)
+✔ rest, exhaustion and class recovery keep manual tracks intact (0.6808ms)
+✔ armor, shield, competing unarmored formulas, overrides and carrying (0.3033ms)
+✔ 38 weapon prices, weights, mastery and 13 armor entries (0.401ms)
+✔ starting wealth and currency (0.3741ms)
+✔ 16 PHB backgrounds and species speed (6.3904ms)
+✔ feat gating and ability choices (0.4762ms)
+✔ multiclass orders preserve notes, bookmarks and class languages (0.1542ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.6203

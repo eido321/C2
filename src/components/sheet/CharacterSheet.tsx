@@ -1,3 +1,15 @@
+import {ChoicesPanel,InvocationSpells} from './ChoicesPanel';
+import {benefits,cantripEffects} from '@/lib/choices';
+import {referenceUrl,featLookup,normalizeName} from '@/lib/reference';
+import { classDie } from '@/lib/progression';
+import { applyConditions } from '@/lib/encounter';
+import { ControlHelp } from '../ControlHelp';
+import { EncounterPanel } from './EncounterPanel';
+import { ConditionalFeatures } from './ConditionalFeatures';
+import { activeResistances, syncBenefits, specialistTraining } from '@/lib/conditional';
+import { ChooseClass, ClassMagic, RestTools } from './ClassProgress';
+import { tracks, third, pools, carryingCapacity } from '@/lib/classes';
+import { defense, recalculateAC } from '@/lib/defense';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Character, Ability, Spell, Feature, type SheetTab } from '@/types';
 import { SPELL_LIST } from '@/data/spells';
@@ -192,7 +204,7 @@ const SortableFeatureCard: React.FC<SortableFeatureCardProps> = ({
       <div className="flex-1 min-w-0 relative">
         <button
           type="button"
-          onClick={onDelete}
+          aria-label="Remove feature" onClick={onDelete}
           className="absolute top-0 right-0 text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all z-10"
         >
           <Trash2 size={14} />
@@ -233,6 +245,12 @@ const SortableFeatureCard: React.FC<SortableFeatureCardProps> = ({
             )
           )}
         </div>
+        {featLookup.has(normalizeName(feature.name)) && <div className="flex gap-3 text-xs text-accent mb-2">
+          <a className="underline" href={referenceUrl('feat',feature.name)} target="_blank" rel="noreferrer">2024 feat ↗</a>
+          {feature.description!==featLookup.get(normalizeName(feature.name))?.description &&
+            <button type="button" className="underline" data-tip="Replace this description with the handbook entry. Keeps level and ability choices."
+              onClick={()=>{const f=featLookup.get(normalizeName(feature.name));if(f && window.confirm('Replace the description of '+feature.name+'? This removes any notes in that description.'))onUpdate({description:f.description})}}>Use 2024 text</button>}
+        </div>}
         <AutoTextarea
           value={feature.description}
           onChange={(v) => onUpdate({ description: v })}
@@ -825,6 +843,10 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
   const [bgPickerOpen, setBgPickerOpen] = useState(false);
   const [armorPickerOpen, setArmorPickerOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [lastLevel,setLastLevel] = useState<{before:Character;after:Character}|null>(null);
+  const [choosingClass,setChoosingClass] = useState(false);
+  const [targetClass,setTargetClass] = useState(character.class);
+  const multi = !!character.classes;
   const [levelUpOpen, setLevelUpOpen] = useState(false);
   const [weaponCategoryOpen, setWeaponCategoryOpen] = useState(false);
   const [weaponSpecificOpen, setWeaponSpecificOpen] = useState(false);
@@ -900,7 +922,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
     setPortraitBusy(true);
     try {
       const result = await compressImageFileToDataUrl(file);
-      if (!result.ok) {
+      if (result.ok === false) {
         setPortraitError(result.error);
         return;
       }
@@ -923,6 +945,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
     })
   );
 
+  const traits=benefits(character);
   const walkingSpeed = useMemo(() => {
     const penalty = heavyArmorSpeedPenaltyFt(character.equippedArmor, character.abilities.str);
     const effective = effectiveWalkingSpeedFt(
@@ -976,15 +999,17 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
     [character.toolProficiencies],
   );
 
+  const ambushBonus=tracks(character).some(t=>t.subclass==='Gloom Stalker'&&t.level>=3)?getModifier(character.abilities.wis):0;
+  const modelSpeed=character.armorModel==='Infiltrator'&&character.equippedArmor&&tracks(character).some(t=>t.subclass==='Armorer'&&t.level>=3)?5:0;
   const initiativeTotal = useMemo(() => {
     const dexMod = getModifier(character.abilities.dex);
     const misc = character.initiative ?? 0;
-    const prof = character.initiativeProficient ? profBonus : 0;
-    return dexMod + prof + misc + invItemMods.initiative;
+    const prof = traits.alert || character.initiativeProficient ? profBonus : 0;
+    return dexMod + prof + misc + invItemMods.initiative + ambushBonus;
   }, [
     character.abilities.dex,
     character.initiative,
-    character.initiativeProficient,
+    ambushBonus, traits.alert,character.initiativeProficient,
     profBonus,
     invItemMods.initiative,
   ]);
@@ -1066,20 +1091,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
       abilities: { ...character.abilities, [ability]: score },
     };
 
-    // Auto-recalculate AC when DEX changes
-    if (ability === 'dex') {
-      const newDexMod = getModifier(score);
-      const armor = ARMOR_LIST.find(a => a.name === character.equippedArmor);
-      const shieldBonus = character.equippedShield ? 2 : 0;
-      if (armor && armor.category !== 'Shield') {
-        let base = armor.acBase;
-        if (armor.dexBonus === 'full')  base += newDexMod;
-        else if (armor.dexBonus === 'max2') base += Math.min(2, newDexMod);
-        updated.ac = base + shieldBonus;
-      } else if (!character.equippedArmor) {
-        updated.ac = 10 + newDexMod + shieldBonus;
-      }
-    }
+    updated.ac = recalculateAC(character, updated.abilities);
 
     // Auto-recalculate max & current HP when CON changes (+1 HP per level per point of CON mod delta)
     if (ability === 'con') {
@@ -1117,7 +1129,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
   };
 
   const updateSpellSlot = (level: number, total: number, expended: number) => {
-    const cap = maxSpellSlotTrackerSlots(level);
+    const cap = maxSpellSlotTrackerSlots(level, character.class);
     const limitedTotal = Math.min(Math.max(total, 0), cap);
     
     // Ensure expended mask doesn't exceed total slots
@@ -1136,26 +1148,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
     });
   };
 
-  // Clamp legacy saves where totals exceeded PHB tracker caps
-  useEffect(() => {
-    const nextSlots = { ...character.spellcasting.slots };
-    let changed = false;
-    for (let lvl = 1; lvl <= 9; lvl++) {
-      const cap = maxSpellSlotTrackerSlots(lvl);
-      const s = nextSlots[lvl] ?? { total: 0, expended: 0 };
-      if (s.total > cap) {
-        const lt = cap;
-        const mask = (1 << lt) - 1;
-        nextSlots[lvl] = { total: lt, expended: s.expended & mask };
-        changed = true;
-      }
-    }
-    if (!changed) return;
-    onUpdate({
-      ...character,
-      spellcasting: { ...character.spellcasting, slots: nextSlots },
-    });
-  }, [character.id, JSON.stringify(character.spellcasting.slots)]);
+
 
   const addSpell = (level: number) => {
     const newSpell: Spell = {
@@ -1554,6 +1547,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
           equippedArmor={character.equippedArmor ?? ''}
           equippedShield={character.equippedShield ?? false}
           dexMod={getModifier(character.abilities.dex)}
+          unarmored={shield=>defense(tracks(character),character.abilities,'',shield)}
           strScore={character.abilities.str}
           onConfirm={(armorName, hasShield, newAC) => {
             onUpdate({ ...character, equippedArmor: armorName, equippedShield: hasShield, ac: newAC });
@@ -1570,13 +1564,19 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
           }}
         />
       )}
+      {choosingClass && <ChooseClass character={character} close={()=>setChoosingClass(false)}
+        choose={cls=>{setTargetClass(cls);setChoosingClass(false);setLevelUpOpen(true)}}/>}
       {levelUpOpen && (
-        <LevelUpModal
+        <LevelUpModal target={targetClass}
           character={character}
-          onConfirm={(updated) => { onUpdate(updated); setLevelUpOpen(false); }}
+          onConfirm={(updated) => { setLastLevel({before:character,after:updated}); onUpdate(updated); setLevelUpOpen(false); }}
           onClose={() => setLevelUpOpen(false)}
         />
       )}
+      {lastLevel?.after===character && <div role="status" className="flex justify-between gap-4 text-sm rounded-lg p-3 bg-emerald-50 text-emerald-800">
+        Level {character.level} applied. Undo before your next edit.
+        <button className="font-bold underline" onClick={()=>{onUpdate(lastLevel.before);setLastLevel(null)}}>Undo level</button>
+      </div>}
       {/* Header */}
       <header className="grid grid-cols-1 lg:grid-cols-[auto_1fr_auto] gap-8 items-end border-b border-border pb-8">
         <div className="flex flex-col gap-1 items-start">
@@ -1667,18 +1667,21 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
           <input
             value={character.name}
             onChange={(e) => onUpdate({ ...character, name: e.target.value })}
-            className="text-5xl font-black tracking-tighter w-full bg-transparent border-b-4 border-accent outline-none py-2"
+            aria-label="Character name" className="text-3xl md:text-5xl font-black tracking-tight w-full bg-transparent border-b-4 border-accent outline-none py-2"
             placeholder="Character Name"
           />
-          <div className="flex items-end gap-4 flex-nowrap overflow-x-auto">
+          <div className="flex items-end gap-x-4 gap-y-3 flex-wrap">
             <div className="flex flex-col shrink-0">
               <span className="text-[10px] font-black uppercase tracking-widest text-muted">Class</span>
-              <CustomSelect
+              {multi ? <strong className="text-sm">{tracks(character).map(t=>t.name+' '+t.level).join(' / ')}</strong> : <CustomSelect
                 value={character.class}
                 options={DND_CLASSES}
                 onChange={(cls) => {
+                  if (cls === character.class) return;
+                  if (character.classFeatures?.length && !confirm('Changing class rebuilds class features and slots. Back up any custom features before continuing. Change class?')) return;
                   let updated: Character = {
                     ...character,
+                    hitDice: { ...character.hitDice, total: character.level + classDie(cls) },
                     class: cls,
                     subclass: '',
                     classFeatures: buildClassFeaturesThroughLevel(cls, character.level),
@@ -1703,7 +1706,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                   onUpdate(updated);
                 }}
                 width="w-32"
-              />
+              />}
             </div>
             <div className="flex flex-col shrink-0">
               <span className="text-[10px] font-black uppercase tracking-widest text-muted">Level</span>
@@ -1712,7 +1715,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                   type="number"
                   min="1"
                   max="20"
-                  value={levelDraft}
+                  readOnly={multi} value={levelDraft}
                   onChange={(e) => {
                     const v = e.target.value;
                     setLevelDraft(v);
@@ -1729,17 +1732,20 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                   }}
-                  className="font-bold text-lg bg-transparent outline-none w-10"
+                  aria-label="Character level" className="font-bold text-lg bg-transparent outline-none w-10"
                 />
                 {character.level < 20 && (
                   <button
-                    onClick={() => setLevelUpOpen(true)}
-                    title={`Level up to ${character.level + 1}`}
+                    onClick={() => { if (multi) setChoosingClass(true); else {setTargetClass(character.class);setLevelUpOpen(true);} }}
+                    aria-label={`Level up to ${character.level + 1}`} title={`Level up to ${character.level + 1}`}
                     className="flex items-center gap-0.5 px-1.5 py-0.5 mb-0.5 bg-accent text-white rounded-md text-[9px] font-black uppercase tracking-wide hover:bg-accent/80 transition-all"
                   >
-                    <TrendingUp size={9} />↑
+                    <TrendingUp size={13} /> Level up
                   </button>
                 )}
+              </div>
+              <div>
+                {!multi && character.level<20 && <button className="font-semibold text-accent text-xs py-1" onClick={()=>setChoosingClass(true)}>Multiclass</button>}
               </div>
             </div>
             <div className="flex flex-col shrink-0">
@@ -1780,17 +1786,26 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
             </div>
             <div className="flex flex-col shrink-0">
               <span className="text-[10px] font-black uppercase tracking-widest text-muted">Subclass</span>
-              {character.level >= 3 ? (
+              {multi ? <span className="text-sm font-bold">{tracks(character).map(t=>t.subclass).filter(Boolean).join(' / ') || 'Class level 3+'}</span> : character.level >= 3 ? (
                 <CustomSelect
                   value={character.subclass || ''}
                   options={SUBCLASSES[character.class] ?? []}
-                  onChange={(sub) => onUpdate({ ...character, subclass: sub })}
+                  onChange={sub=>{
+                    if(sub===character.subclass)return;
+                    const next = {...character,subclass:sub};
+                    const incoming=buildClassFeaturesThroughLevel(character.class,character.level,sub).filter(f=>f.source===sub);
+                    const prior=(character.classFeatures??[]).filter(f=>!character.subclass || f.source!==character.subclass);
+                    if(character.subclass && !confirm('Replace features from '+character.subclass+'? Export first to keep a copy of custom edits.'))return;
+                    const changed=third(tracks(character)[0]) || third(tracks(next)[0]);
+                    onUpdate(syncBenefits({...specialistTraining(next,sub),ac:recalculateAC(character,character.abilities,tracks(next)),classFeatures:[...prior,...incoming],
+                      spellcasting:changed?{...character.spellcasting,ability:'int',slots:pools(character,tracks(next)).slots}:character.spellcasting}));
+                  }}
                   width="w-36"
                   showSearch={false}
                   placeholder="Pick..."
                 />
               ) : (
-                <span className="font-bold text-lg text-slate-400 italic border-b border-border py-0.5 whitespace-nowrap">
+                <span className="font-bold text-lg text-muted italic border-b border-border py-0.5 whitespace-nowrap">
                   Lvl 3+
                 </span>
               )}
@@ -1803,7 +1818,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
             <span className="text-[10px] font-black uppercase text-muted mb-1">Inspiration</span>
             <input
               type="checkbox"
-              checked={character.inspiration}
+              aria-label="Heroic inspiration" checked={character.inspiration}
               onChange={(e) => onUpdate({ ...character, inspiration: e.target.checked })}
               className="w-6 h-6 accent-accent"
             />
@@ -1812,10 +1827,14 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
       </header>
 
       {/* Tabs */}
-      <nav className="flex gap-1 bg-slate-100 p-1 rounded-xl no-print">
+      {!!character.exhaustion && <div role="status" className="p-3 text-sm bg-amber-50 text-amber-800 rounded-lg">
+        Exhaustion {character.exhaustion} · {character.exhaustion>=6 ? 'Death at level 6' :
+          'Subtract '+(character.exhaustion*2)+' from D20 Tests when rolling. Speed already reduced by '+(character.exhaustion*5)+' ft.'}
+      </div>}
+      <nav aria-label="Character sections" className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl no-print">
         {tabs.map((tab) => (
           <button
-            key={tab.id}
+            key={tab.id} aria-label={tab.label} aria-pressed={activeTab === tab.id}
             onClick={() => goToTab(tab.id)}
             className={cn(
               "tab-btn flex-1",
@@ -1837,6 +1856,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
             )}
           </button>
         ))}
+        <ControlHelp/>
       </nav>
 
       <main className="flex-1">
@@ -1847,9 +1867,9 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-10"
+              className="grid grid-cols-1 lg:grid-cols-[180px_minmax(0,1fr)] gap-6"
             >
-              <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 content-start">
                 {(Object.keys(character.abilities) as Ability[]).map((ability) => (
                   <AbilityScore
                     key={ability}
@@ -1873,7 +1893,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                         <span className="text-xl font-black text-accent">+</span>
                         <input
                           type="number"
-                          value={profBonus}
+                          aria-label="Proficiency bonus" value={profBonus}
                           onChange={(e) => onUpdate({ ...character, proficiencyBonus: parseInt(e.target.value) || 0 })}
                           className="text-xl font-black text-accent bg-transparent outline-none w-10"
                         />
@@ -1985,7 +2005,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                             <div key={ability}>
                               <div className="flex items-center gap-2 mb-1 px-1">
                                 <span className="text-[9px] font-black uppercase tracking-[0.2em] text-accent">{ABILITY_LABELS[ability]}</span>
-                                <span className="text-[9px] font-black text-slate-400">({mod >= 0 ? '+' : ''}{mod})</span>
+                                <span className="text-[9px] font-black text-muted">({mod >= 0 ? '+' : ''}{mod})</span>
                                 <div className="flex-1 h-px bg-slate-100" />
                               </div>
                               <div className="space-y-0.5">
@@ -1999,14 +2019,14 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                                           initiativeProficient: !character.initiativeProficient,
                                         })
                                       }
-                                      title={
-                                        character.initiativeProficient
+                                      disabled={traits.alert} title={
+                                        traits.alert ? "Alert grants initiative proficiency" : character.initiativeProficient
                                           ? 'Remove initiative proficiency'
                                           : 'Add initiative proficiency'
                                       }
                                       className={cn(
                                         'w-3.5 h-3.5 rounded-full border transition-colors shrink-0',
-                                        character.initiativeProficient
+                                        traits.alert || character.initiativeProficient
                                           ? 'bg-accent border-accent'
                                           : 'bg-transparent border-ink/30 hover:border-accent/60',
                                       )}
@@ -2048,7 +2068,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                                       )}
                                     />
                                     <span className="flex-1 text-xs font-medium truncate">Initiative</span>
-                                    <span className="text-[9px] uppercase font-bold text-ink/30 italic shrink-0">dex</span>
+                                    <span className="text-[9px] uppercase font-bold text-muted italic shrink-0">dex</span>
                                   </div>
                                 )}
                                 {group.map((skill) => (
@@ -2085,7 +2105,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                         return (
                           <div key={ability} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200 group">
                             <div className="flex items-center gap-3">
-                              <button
+                              <button aria-label={ability.toUpperCase() + " saving throw proficiency"} aria-pressed={isProf}
                                 onClick={() => {
                                   const newProfs = isProf 
                                     ? character.proficiencies.filter(p => p !== ability)
@@ -2282,6 +2302,8 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
               exit={{ opacity: 0, y: -10 }}
               className="space-y-10"
             >
+              <RestTools character={character} onUpdate={onUpdate}/>
+              <EncounterPanel c={character} save={onUpdate}/>
               {/* Combat HUD */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="hardware-box relative overflow-hidden group">
@@ -2293,15 +2315,15 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                     <div className="flex items-center gap-4">
                       <input
                         type="number"
-                        value={character.ac}
+                        aria-label="Armor Class" value={character.ac}
                         onChange={(e) => onUpdate({ ...character, ac: parseInt(e.target.value) || 0 })}
                         className="text-6xl font-black bg-transparent outline-none w-24"
                       />
-                      {invItemMods.ac !== 0 ? (
+                      {invItemMods.ac + traits.ac !== 0 ? (
                         <div className="flex flex-col gap-0.5 text-xs font-black tabular-nums leading-tight">
-                          <span className="text-accent">→ {character.ac + invItemMods.ac}</span>
+                          <span className="text-accent">→ {character.ac + invItemMods.ac + traits.ac}</span>
                           <span className="text-[9px] font-bold uppercase tracking-wide text-muted">
-                            effective (items {formatBonus(invItemMods.ac)})
+                            effective (items {formatBonus(invItemMods.ac)}{traits.ac ? ", Defense +1" : ""})
                           </span>
                         </div>
                       ) : null}
@@ -2328,18 +2350,21 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                     <div className="flex items-center gap-4">
                       <input
                         type="number"
-                        value={character.hp.current}
+                        aria-label="Current HP" value={character.hp.current}
                         onChange={(e) => onUpdate({ ...character, hp: { ...character.hp, current: parseInt(e.target.value) || 0 } })}
                         className="text-6xl font-black bg-transparent outline-none w-24 text-accent"
                       />
                       <div className="text-2xl font-black text-accent/40">/</div>
                       <input
                         type="number"
-                        value={character.hp.max}
+                        aria-label="Maximum HP" value={character.hp.max}
                         onChange={(e) => onUpdate({ ...character, hp: { ...character.hp, max: parseInt(e.target.value) || 0 } })}
                         className="text-3xl font-black bg-transparent outline-none w-16 text-accent/60"
                       />
                     </div>
+                    <label className="flex items-center gap-2 text-sm mt-2">Temporary HP
+                      <input type="number" aria-label="Temporary HP" className="w-20 rounded border border-border p-1 bg-surface" min={0} value={character.hp.temp} onChange={ev=>onUpdate({...character,hp:{...character.hp,temp:Math.max(0,Math.trunc(+ev.target.value))}})}/>
+                    </label>
                   </div>
                 </div>
 
@@ -2354,7 +2379,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-6xl font-black tabular-nums tracking-tight min-w-[4.5rem]">
-                        {walkingSpeed.effective + invItemMods.speed}
+                        {Math.max(0,walkingSpeed.effective + traits.speed + modelSpeed + invItemMods.speed - 5*(character.exhaustion??0))}
                       </div>
                       <div className="text-xl font-black text-muted">FT.</div>
                     </div>
@@ -2446,13 +2471,13 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                         <span className="text-[10px] font-black uppercase text-muted">Hit Dice</span>
                         <div className="flex items-center gap-2">
                           <input
-                            value={character.hitDice.total}
+                            aria-label="Hit Dice" readOnly={multi} value={character.hitDice.total}
                             onChange={(e) => onUpdate({ ...character, hitDice: { ...character.hitDice, total: e.target.value } })}
                             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 font-bold outline-none focus:border-accent"
                           />
                           <input
                             type="number"
-                            value={character.hitDice.remaining}
+                            aria-label="Remaining Hit Dice" readOnly={multi} value={character.hitDice.remaining}
                             onChange={(e) => onUpdate({ ...character, hitDice: { ...character.hitDice, remaining: parseInt(e.target.value) || 0 } })}
                             className="w-16 bg-slate-50 border border-slate-200 rounded-lg p-3 font-bold outline-none focus:border-accent text-center"
                           />
@@ -2467,7 +2492,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                               {[1, 2, 3].map(i => (
                                 <button
                                   key={i}
-                                  onClick={() => onUpdate({ ...character, deathSaves: { ...character.deathSaves, successes: i === character.deathSaves.successes ? i - 1 : i } })}
+                                  aria-label={"Death save successes " + i} onClick={() => onUpdate({ ...character, deathSaves: { ...character.deathSaves, successes: i === character.deathSaves.successes ? i - 1 : i } })}
                                   className={cn(
                                     "w-4 h-4 rounded-full border-2 transition-all",
                                     i <= character.deathSaves.successes ? "bg-green-500 border-green-500" : "border-slate-200"
@@ -2482,7 +2507,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                               {[1, 2, 3].map(i => (
                                 <button
                                   key={i}
-                                  onClick={() => onUpdate({ ...character, deathSaves: { ...character.deathSaves, failures: i === character.deathSaves.failures ? i - 1 : i } })}
+                                  aria-label={"Death save failures " + i} onClick={() => onUpdate({ ...character, deathSaves: { ...character.deathSaves, failures: i === character.deathSaves.failures ? i - 1 : i } })}
                                   className={cn(
                                     "w-4 h-4 rounded-full border-2 transition-all",
                                     i <= character.deathSaves.failures ? "bg-red-500 border-red-500" : "border-slate-200"
@@ -2507,14 +2532,14 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                           <label key={condition} className="flex items-center gap-2 cursor-pointer group">
                             <input
                               type="checkbox"
-                              checked={character.conditions?.includes(condition)}
+                              aria-label={condition} checked={character.conditions?.includes(condition)}
                               onChange={(e) => {
                                 const checked = e.target.checked;
                                 const currentConditions = character.conditions || [];
                                 const newConditions = checked 
                                   ? [...currentConditions, condition]
                                   : currentConditions.filter(c => c !== condition);
-                                onUpdate({ ...character, conditions: newConditions });
+                                onUpdate(applyConditions(character,newConditions));
                               }}
                               className="w-3.5 h-3.5 rounded border-slate-300 text-accent focus:ring-accent accent-accent"
                             />
@@ -2533,8 +2558,8 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                           type="number"
                           min="0"
                           max="6"
-                          value={character.exhaustion || 0}
-                          onChange={(e) => onUpdate({ ...character, exhaustion: parseInt(e.target.value) || 0 })}
+                          aria-label="Exhaustion level" value={character.exhaustion || 0}
+                          onChange={(e) => onUpdate({ ...character, exhaustion: Math.max(0,Math.min(6,parseInt(e.target.value) || 0)) })}
                           className="w-12 text-center text-xl font-black bg-transparent outline-none focus:text-accent"
                         />
                         <span className="text-[8px] font-bold text-slate-400 uppercase mt-1">Level</span>
@@ -2550,6 +2575,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                       <div className="space-y-2">
                         <div className="text-[10px] font-black uppercase tracking-widest text-muted">Resistances</div>
+                        {activeResistances(character).length>0&&<p className="text-sm">Subclass resistances · {activeResistances(character).join(', ')}</p>}
                         <DamageTypeChipSelect
                           selected={character.damageResistances ?? []}
                           onChange={(next) => onUpdate({ ...character, damageResistances: next })}
@@ -2627,18 +2653,23 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                         className="flex flex-col lg:flex-row lg:items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200"
                       >
                         <input
+                          aria-label="Resource name"
                           value={track.name}
                           onChange={(e) => patch({ ...track, name: e.target.value })}
                           className="flex-1 min-w-0 font-black text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-accent"
                           placeholder="Ability name"
                         />
+                        <select aria-label="Resource recovery" className="rounded-lg border border-border p-2 bg-surface text-xs"
+                          value={track.recovery??''} onChange={e=>patch({...track,recovery:e.target.value||undefined})}>
+                          <option value="">Manual recovery</option><option value="short">Short or long rest</option><option value="one">One on short, all on long</option><option value="long">Long rest</option>
+                        </select>
                         <div className="flex flex-wrap items-center gap-3">
                           <div className="flex items-center gap-2">
                             <span className="text-[9px] font-black uppercase text-muted whitespace-nowrap">Max</span>
                             <input
                               type="number"
                               min={0}
-                              value={track.max}
+                              aria-label="Resource maximum" data-tip="Changing the maximum manually overrides class progression for this counter." value={track.max}
                               onChange={(e) => {
                                 const max = Math.max(0, Math.floor(Number(e.target.value) || 0));
                                 patch({
@@ -2720,6 +2751,8 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
               exit={{ opacity: 0, y: -10 }}
               className="space-y-8"
             >
+              <InvocationSpells c={character} save={onUpdate}/>
+              {(multi || third(tracks(character)[0])) && <ClassMagic character={character} onUpdate={onUpdate}/>}
               <div className="stat-card space-y-4">
                 <div className="section-header">
                   <Sparkles size={18} className="text-accent" />
@@ -2780,7 +2813,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                       {/* Level Rows */}
                       <div className="space-y-3">
                         {columnLevels.map((level) => {
-                          const cap = maxSpellSlotTrackerSlots(level);
+                          const cap = maxSpellSlotTrackerSlots(level, character.class);
                           const raw = character.spellcasting.slots[level] ?? { total: 0, expended: 0 };
                           const total = Math.min(Math.max(raw.total, 0), cap);
                           const expended = raw.expended & ((1 << total) - 1);
@@ -2793,7 +2826,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                                   type="number"
                                   min="0"
                                   max={cap}
-                                  value={total}
+                                  aria-label={"Level " + level + " slot total"} value={total}
                                   onChange={(e) => updateSpellSlot(level, parseInt(e.target.value) || 0, raw.expended)}
                                   className="w-full h-full bg-blue-50/50 border-b border-slate-300 text-center font-black text-xs outline-none focus:border-accent transition-colors no-print"
                                 />
@@ -2806,7 +2839,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                                   return (
                                     <button
                                       key={i}
-                                      onClick={() => updateSpellSlot(level, raw.total, raw.expended ^ (1 << i))}
+                                      aria-label={'Spent level '+level+' slot '+(i+1)} aria-pressed={isExpended} onClick={() => updateSpellSlot(level, raw.total, raw.expended ^ (1 << i))}
                                       className={cn(
                                         "w-4 h-4 border-2 rotate-45 transition-all flex items-center justify-center shrink-0",
                                         isExpended
@@ -2837,7 +2870,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                 const spellMod = getModifier(character.abilities[spellAb]);
                 const cls = character.class;
                 const nonCasters = ['Barbarian', 'Fighter', 'Monk', 'Rogue'];
-                if (nonCasters.includes(cls)) return null;
+                if (multi || nonCasters.includes(cls)) return null;
                 const b = getSpellBudgetSummary(character);
                 const cantripCap = b.cantripCapTotal;
                 const cantripsTotal = character.spellcasting.spells.filter((sp) => sp.level === 0).length;
@@ -3025,7 +3058,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                         {character.spellcasting.spells
                           .filter(s => s.level === activeSpellLevel)
                           .map(spell => (
-                            <SpellRow
+                            <SpellRow effects={spell.level===0&&(!spell.castingClass||spell.castingClass==='Warlock')?cantripEffects(character,spell.name):[]} classNames={tracks(character).map(t=>t.name)}
                               key={spell.id}
                               spell={spell}
                               onUpdate={(s) => updateSpell(spell.id, s)}
@@ -3071,7 +3104,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                               {levelSpells.length > 0 ? (
                                 <SortableContext items={levelSpells.map(s => s.id)} strategy={verticalListSortingStrategy}>
                                   {levelSpells.map(spell => (
-                                    <SpellRow
+                                    <SpellRow effects={spell.level===0&&(!spell.castingClass||spell.castingClass==='Warlock')?cantripEffects(character,spell.name):[]} classNames={tracks(character).map(t=>t.name)}
                                       key={spell.id}
                                       spell={spell}
                                       onUpdate={(s) => updateSpell(spell.id, s)}
@@ -3107,6 +3140,8 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
               exit={{ opacity: 0, y: -10 }}
               className="space-y-4"
             >
+              <ChoicesPanel c={character} save={onUpdate}/>
+              <ConditionalFeatures c={character} save={onUpdate}/>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -3432,6 +3467,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                     <div className="flex items-center gap-3 min-w-0">
                       <Backpack size={18} className="text-accent shrink-0" />
                       <h3 className="text-xs font-black uppercase tracking-widest">Equipment & Inventory</h3>
+                      <span className="text-xs text-muted">Carry {carryingCapacity(character)} lb · Lift or push {carryingCapacity(character)*2} lb</span>
                     </div>
                     <button
                       type="button"
@@ -3544,7 +3580,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                           <input
                             type="number"
                             min={0}
-                            value={n}
+                            aria-label={label+' coins'} data-tip="Enter whole coins. Purchases use the combined value across denominations." value={n}
                             onChange={(e) => {
                               const v = Math.max(0, Math.floor(Number(e.target.value) || 0));
                               onUpdate({
@@ -3752,6 +3788,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, onUpd
                         <span className="text-[10px] font-black uppercase text-muted">{tab.label}</span>
                         <input
                           type="checkbox"
+                          aria-label={"Show " + tab.label}
                           checked={
                             tab.id === 'companions'
                               ? !isCompanionTabHidden(character)

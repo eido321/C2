@@ -1,0 +1,321 @@
+{
+ "Club": [
+  10,
+  2,
+  "1d4 Bludgeoning",
+  "Slow"
+ ],
+ "Dagger": [
+  200,
+  1,
+  "1d4 Piercing",
+  "Nick"
+ ],
+ "Greatclub": [
+  20,
+  10,
+  "1d8 Bludgeoning",
+  "Push"
+ ],
+ "Handaxe": [
+  500,
+  2,
+  "1d6 Slashing",
+  "Vex"
+ ],
+ "Javelin": [
+  50,
+  2,
+  "1d6 Piercing",
+  "Slow"
+ ],
+ "Light Hammer": [
+  200,
+  2,
+  "1d4 Bludgeoning",
+  "Nick"
+ ],
+ "Mace": [
+  500,
+  4,
+  "1d6 Bludgeoning",
+  "Sap"
+ ],
+ "Quarterstaff": [
+  20,
+  4,
+  "1d6 Bludgeoning",
+  "Topple"
+ ],
+ "Sickle": [
+  100,
+  2,
+  "1d4 Slashing",
+  "Nick"
+ ],
+ "Spear": [
+  100,
+  3,
+  "1d6 Piercing",
+  "Sap"
+ ],
+ "Dart": [
+  5,
+  0.25,
+  "1d4 Piercing",
+  "Vex"
+ ],
+ "Light Crossbow": [
+  2500,
+  5,
+  "1d8 Piercing",
+  "Slow"
+ ],
+ "Shortbow": [
+  2500,
+  2,
+  "1d6 Piercing",
+  "Vex"
+ ],
+ "Sling": [
+  10,
+  0,
+  "1d4 Bludgeoning",
+  "Slow"
+ ],
+ "Battleaxe": [
+  1000,
+  4,
+  "1d8 Slashing",
+  "Topple"
+ ],
+ "Flail": [
+  1000,
+  2,
+  "1d8 Bludgeoning",
+  "Sap"
+ ],
+ "Glaive": [
+  2000,
+  6,
+  "1d10 Slashing",
+  "Graze"
+ ],
+ "Greataxe": [
+  3000,
+  7,
+  "1d12 Slashing",
+  "Cleave"
+ ],
+ "Greatsword": [
+  5000,
+  6,
+  "2d6 Slashing",
+  "Graze"
+ ],
+ "Halberd": [
+  2000,
+  6,
+  "1d10 Slashing",
+  "Cleave"
+ ],
+ "Lance": [
+  1000,
+  6,
+  "1d10 Piercing",
+  "Topple"
+ ],
+ "Longsword": [
+  1500,
+  3,
+  "1d8 Slashing",
+  "Sap"
+ ],
+ "Maul": [
+  1000,
+  10,
+  "2d6 Bludgeoning",
+  "Topple"
+ ],
+ "Morningstar": [
+  1500,
+  4,
+  "1d8 Piercing",
+  "Sap"
+ ],
+ "Pike": [
+  500,
+  18,
+  "1d10 Piercing",
+  "Push"
+ ],
+ "Rapier": [
+  2500,
+  2,
+  "1d8 Piercing",
+  "Vex"
+ ],
+ "Scimitar": [
+  2500,
+  3,
+  "1d6 Slashing",
+  "Nick"
+ ],
+ "Shortsword": [
+  1000,
+  2,
+  "1d6 Piercing",
+  "Vex"
+ ],
+ "Trident": [
+  500,
+  4,
+  "1d8 Piercing",
+  "Topple"
+ ],
+ "Warhammer": [
+  1500,
+  5,
+  "1d8 Bludgeoning",
+  "Push"
+ ],
+ "War Pick": [
+  500,
+  2,
+  "1d8 Piercing",
+  "Sap"
+ ],
+ "Whip": [
+  200,
+  3,
+  "1d4 Slashing",
+  "Slow"
+ ],
+ "Blowgun": [
+  1000,
+  1,
+  "1 Piercing",
+  "Vex"
+ ],
+ "Hand Crossbow": [
+  7500,
+  3,
+  "1d6 Piercing",
+  "Vex"
+ ],
+ "Heavy Crossbow": [
+  5000,
+  18,
+  "1d10 Piercing",
+  "Push"
+ ],
+ "Longbow": [
+  5000,
+  2,
+  "1d8 Piercing",
+  "Slow"
+ ],
+ "Musket": [
+  50000,
+  10,
+  "1d12 Piercing",
+  "Slow"
+ ],
+ "Pistol": [
+  25000,
+  3,
+  "1d10 Piercing",
+  "Vex"
+ ],
+ "Padded": [
+  500,
+  8,
+  11,
+  0,
+  true
+ ],
+ "Leather": [
+  1000,
+  10,
+  11,
+  0,
+  false
+ ],
+ "Studded Leather": [
+  4500,
+  13,
+  12,
+  0,
+  false
+ ],
+ "Hide": [
+  1000,
+  12,
+  12,
+  0,
+  false
+ ],
+ "Chain Shirt": [
+  5000,
+  20,
+  13,
+  0,
+  false
+ ],
+ "Scale Mail": [
+  5000,
+  45,
+  14,
+  0,
+  true
+ ],
+ "Breastplate": [
+  40000,
+  20,
+  14,
+  0,
+  false
+ ],
+ "Half Plate": [
+  75000,
+  40,
+  15,
+  0,
+  true
+ ],
+ "Ring Mail": [
+  3000,
+  40,
+  14,
+  0,
+  true
+ ],
+ "Chain Mail": [
+  7500,
+  55,
+  16,
+  13,
+  true
+ ],
+ "Splint": [
+  20000,
+  60,
+  17,
+  15,
+  true
+ ],
+ "Plate": [
+  150000,
+  65,
+  18,
+  15,
+  true
+ ],
+ "Shield": [
+  1000,
+  6,
+  2,
+  0,
+  false
+ ]
+}

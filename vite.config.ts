@@ -1,8 +1,10 @@
+import {accounts} from './server/accounts.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { existsSync } from 'node:fs';
 import path from 'path';
 import type {Plugin} from 'vite';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig} from 'vite';
 
 /**
  * file:// + `crossorigin` → CORS failure. file:// + `type="module"` → Chrome still blocks the script fetch.
@@ -24,8 +26,8 @@ function htmlForFileUrlOpen(): Plugin {
   };
 }
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
+export default defineConfig(() => {
+
   return {
     // Relative asset URLs so `dist/index.html` works when opened via file:// or deployed under a subpath.
     base: './',
@@ -34,15 +36,20 @@ export default defineConfig(({mode}) => {
       cssCodeSplit: false,
       rollupOptions: {
         output: {
-          format: 'iife',
+          format: 'iife' as const,
           inlineDynamicImports: true,
           name: 'C2App',
         },
       },
     },
-    plugins: [react(), tailwindcss(), htmlForFileUrlOpen()],
+    plugins: [{
+      name:'c2-account-api',
+      configureServer(server){server.middlewares.use('/api/account',accounts())},
+      configurePreviewServer(server){server.middlewares.use('/api/account',accounts())},
+    },react(), tailwindcss(), htmlForFileUrlOpen()],
     define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
+      __HAS_SHEET_PDF__: JSON.stringify(existsSync(path.resolve(__dirname, 'public/sheet.pdf'))),
+      __HAS_RULES_PDF__: JSON.stringify(existsSync(path.resolve(__dirname, 'public/rules.pdf'))),
     },
     resolve: {
       alias: {

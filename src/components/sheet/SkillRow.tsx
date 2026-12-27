@@ -48,7 +48,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
     <div className="flex items-center gap-2 py-0.5 group">
       <button
         type="button"
-        onClick={handleProfClick}
+        aria-label={skill.name+" proficiency"} data-tip="Toggle training. Proficiency adds your total-level bonus. Turning it off also removes expertise." onClick={handleProfClick}
         title={skill.proficient ? 'Remove proficiency' : 'Add proficiency'}
         className={cn(
           'w-3.5 h-3.5 rounded-full border transition-colors shrink-0',
@@ -59,7 +59,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
       />
       <button
         type="button"
-        onClick={handleExpertClick}
+        aria-label={skill.name+" expertise"} data-tip="Expertise doubles the proficiency bonus. Enabling it also grants training." onClick={handleExpertClick}
         title={
           skill.expert
             ? 'Remove expertise'
@@ -116,7 +116,7 @@ export const SkillRow: React.FC<SkillRowProps> = ({
         )}
       />
       <span className="flex-1 text-xs font-medium truncate">{skill.name}</span>
-      <span className="text-[9px] uppercase font-bold text-ink/30 italic shrink-0">{skill.ability}</span>
+      <span className="text-[9px] uppercase font-bold text-muted italic shrink-0">{skill.ability}</span>
     </div>
   );
 };

@@ -56,6 +56,7 @@ export const CompanionTab: React.FC<Props> = ({ character, onUpdate }) => {
   };
 
   const remove = (id: string) => {
+    if (!confirm('Remove this companion and its notes?')) return;
     setList(list.filter((c) => c.id !== id));
     if (openId === id) setOpenId(null);
   };
@@ -162,7 +163,7 @@ export const CompanionTab: React.FC<Props> = ({ character, onUpdate }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
                     <MiniField label="Name">
                       <input
-                        value={comp.name}
+                        aria-label="Companion name" value={comp.name}
                         onChange={(e) => patch(comp.id, { ...comp, name: e.target.value })}
                         className="w-full font-bold text-sm border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-accent"
                       />

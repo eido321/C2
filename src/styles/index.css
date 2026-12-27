@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@1,400;1,700&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -11,7 +12,7 @@
   --color-ink: #1a1a1a;
   --color-accent: #2563eb; /* Professional Blue */
   --color-border: #e2e8f0;
-  --color-muted: #64748b;
+  --color-muted: #52637a;
 
   --color-dark-bg: #0f172a;
   --color-dark-surface: #1e293b;
@@ -91,7 +92,7 @@
   --color-surface: #1e293b;
   --color-ink: #f8fafc;
   --color-border: #334155;
-  --color-muted: #94a3b8;
+  --color-muted: #b0bfd4;
 }
 
 /* ── 2. Hardcoded utility overrides ───────────────────────────────────────── */
@@ -119,7 +120,7 @@
 /* slate-500 is mid-tone — leave as-is */
 .dark .text-slate-400   { color: #94a3b8; }
 /* slate-300 is used as very-subtle placeholder text; darken so it reads as subtle on dark bg */
-.dark .text-slate-300   { color: #475569; }
+.dark .text-slate-300, .dark .text-slate-500 { color: var(--color-muted); }
 
 /* Hover backgrounds */
 .dark .hover\:bg-slate-50:hover         { background-color: #1e293b; }
@@ -186,3 +187,68 @@
   }
 }
 
+
+/* Screen controls share the active palette. Keep paper and PDF output separate. */
+@media screen {
+  :root { color-scheme: light; }
+  .dark {
+    color-scheme: dark;
+    --color-border: #435470;
+    --color-slate-300: #9baec7;
+    --hint: #1e344d;
+    --positive: #143b36;
+    --caution: #412f1a;
+    --negative: #452536;
+    --color-blue-50: var(--hint);
+    --color-indigo-50: var(--hint);
+    --color-indigo-100: var(--hint);
+    --color-sky-50: var(--hint);
+    --color-violet-50: #302955;
+    --color-violet-100: #382f61;
+    --color-emerald-50: var(--positive);
+    --color-emerald-100: var(--positive);
+    --color-green-50: var(--positive);
+    --color-teal-50: var(--positive);
+    --color-amber-50: var(--caution);
+    --color-amber-100: var(--caution);
+    --color-orange-50: var(--caution);
+    --color-red-50: var(--negative);
+    --color-rose-50: var(--negative);
+  }
+  .dark :is(.text-blue-600,.text-blue-700,.text-blue-800,.text-sky-700,.text-indigo-700,.text-indigo-800,.text-accent) { color: color-mix(in srgb, var(--color-accent) 45%, white); }
+  .dark :is(.text-green-700,.text-emerald-600,.text-emerald-700,.text-emerald-800,.text-teal-700) { color: #82e6c0; }
+  .dark :is(.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.text-orange-700) { color: #ffd48a; }
+  .dark :is(.text-red-500,.text-red-600,.text-red-700,.text-rose-700) { color: #ffa6b3; }
+  .dark :is(.text-violet-600,.text-violet-700,.text-violet-800) { color: #c9bcff; }
+  .dark :is(.border-slate-100,.border-slate-200) { border-color: var(--color-border); }
+  .dark :is(.placeholder\:text-slate-300,.placeholder\:text-slate-400,input,textarea)::placeholder { color: var(--color-muted); opacity: 1; }
+  .dark input:autofill { -webkit-text-fill-color: var(--color-ink); box-shadow: inset 0 0 0 99px var(--color-surface); }
+  :is(input,select,textarea) { accent-color: var(--color-accent); max-width: 100%; }
+  :is(button,a,input,select,textarea,[tabindex="0"]):focus-visible {
+    outline: 3px solid var(--color-accent); outline-offset: 2px;
+  }
+  .dark :focus-visible { outline-color: #98c5ff; }
+  button:enabled { cursor: pointer; }
+  button:focus-visible { opacity: 1; }
+  .sheet-container :is(.grid,.flex) > * { min-width: 0; }
+  .sheet-container nav .tab-btn { padding: .6rem; min-width: fit-content; }
+  .sheet-container :is(h2,h3,p) { overflow-wrap: anywhere; }
+  .dark nav .tab-btn[aria-pressed=true] { background: #334968; color: #fff; }
+  @media (max-width: 639px) {
+    .sheet-container { padding: .75rem; margin: .5rem auto; gap: 1rem; }
+    .sheet-container header { gap: .875rem; padding-bottom: 1rem; }
+    .sheet-container header .w-32.h-32 { width: 4rem; height: 4rem; }
+    .sheet-container .hardware-box { padding: .625rem; gap: .875rem; }
+    .sheet-container nav .tab-btn { flex: 1 1 30%; padding: .4rem .1rem; }
+    .sheet-container nav .tab-btn > div:first-child { flex-direction: column; gap: .125rem; }
+    .sheet-container nav .tab-btn span { display: inline; font-size: .7rem; }
+    [role=dialog] { padding: .375rem; }
+    [role=dialog] .px-6 { padding-inline: .75rem; }
+    [role=dialog] .grid-cols-2 { grid-template-columns: minmax(0,1fr); }
+    [role=dialog] .max-h-\[90vh\] { max-height: 96dvh; }
+    #root > .pl-64 { padding-left: 4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  }
+}

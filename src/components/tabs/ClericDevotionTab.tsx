@@ -1,3 +1,4 @@
+import { tracks } from '@/lib/classes';
 import React, { useMemo, useState } from 'react';
 import { Church, BookOpen, Search, Plus, Pencil, Trash2, Check, X } from 'lucide-react';
 import { Character } from '@/types';
@@ -90,19 +91,18 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
 
   const addCustomPrayer = () => {
     const id = newPrayerId();
-    setDevotion({
-      ...devotion,
-      customPrayers: [...customPrayers, { id, label: 'New prayer', text: '' }],
-    });
+
     setEditingId(id);
     setEditDraft({ label: 'New prayer', text: '' });
   };
 
+  const displayPrayers = editingId && !customPrayers.some(p=>p.id===editingId)
+    ? [...customPrayers,{id:editingId,label:'New prayer',text:''}] : customPrayers;
   const saveEdit = () => {
     if (!editingId) return;
     setDevotion({
       ...devotion,
-      customPrayers: customPrayers.map((p) =>
+      customPrayers: displayPrayers.map((p) =>
         p.id === editingId ? { ...p, label: editDraft.label.trim() || 'Prayer', text: editDraft.text } : p,
       ),
     });
@@ -114,6 +114,7 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
   };
 
   const deletePrayer = (id: string) => {
+    if (!confirm('Delete this prayer?')) return;
     setEditingId((e) => (e === id ? null : e));
     setDevotion({
       ...devotion,
@@ -137,7 +138,7 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
 
   return (
     <div className="space-y-8">
-      {character.class === 'Cleric' && (
+      {tracks(character).some(t => t.name === 'Cleric') && (
         <div className="stat-card space-y-4">
           <div className="section-header">
             <Church size={18} className="text-violet-600" />
@@ -177,14 +178,14 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
                 className={cn(
                   'text-left rounded-xl border p-3 transition-colors',
                   devotion.divineOrder === opt.id
-                    ? 'border-violet-500 bg-zinc-800 ring-1 ring-violet-400/35'
-                    : 'border-zinc-600 bg-zinc-800/50 hover:border-zinc-500',
+                    ? 'border-violet-500 bg-accent/10 ring-1 ring-violet-400/35'
+                    : 'border-border bg-surface hover:border-zinc-500',
                 )}
               >
                 <div
                   className={cn(
                     'text-xs font-black',
-                    devotion.divineOrder === opt.id ? 'text-zinc-100' : 'text-zinc-200',
+                    devotion.divineOrder === opt.id ? 'text-ink' : 'text-ink',
                   )}
                 >
                   {opt.title}
@@ -192,7 +193,7 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
                 <p
                   className={cn(
                     'text-[10px] mt-1 leading-relaxed',
-                    devotion.divineOrder === opt.id ? 'text-zinc-400' : 'text-muted',
+                    devotion.divineOrder === opt.id ? 'text-muted' : 'text-muted',
                   )}
                 >
                   {opt.body}
@@ -299,12 +300,12 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
         {devotion.deityId && devotion.deityId !== OTHER_DEITY_ID && selected && (
           <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
             <div className="text-lg font-black text-sky-950">{selected.name}</div>
-            <div className="text-xs text-sky-900/90">{selected.titles}</div>
+            <div className="text-xs text-sky-700">{selected.titles}</div>
             <div className="flex flex-wrap gap-2 text-[10px]">
               <span className="px-2 py-0.5 rounded-md bg-white border border-sky-200 font-bold text-sky-800">
                 {selected.alignment}
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-white/80 border border-sky-200 text-sky-800">
+              <span className="px-2 py-0.5 rounded-md bg-surface border border-sky-200 text-sky-800">
                 Domains / themes: {selected.suggestedDomains}
               </span>
             </div>
@@ -351,7 +352,7 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
             </div>
             <button
               type="button"
-              onClick={addCustomPrayer}
+              disabled={!!editingId} onClick={addCustomPrayer}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest bg-accent text-white hover:bg-accent/90 transition-colors"
             >
               <Plus size={14} />
@@ -361,13 +362,13 @@ export const ClericDevotionTab: React.FC<Props> = ({ character, onUpdate }) => {
           <p className="text-[10px] text-muted italic">
             Personal invocations saved on this character — edit, remove, or add as many as you like.
           </p>
-          {customPrayers.length === 0 && (
+          {displayPrayers.length === 0 && (
             <p className="text-xs text-muted italic py-2 text-center border border-dashed border-slate-200 rounded-xl">
               No custom prayers yet. Use Add prayer to write your own.
             </p>
           )}
           <ul className="space-y-3">
-            {customPrayers.map((p) => (
+            {displayPrayers.map((p) => (
               <li
                 key={p.id}
                 className="rounded-xl border border-slate-200 bg-white overflow-hidden"

@@ -1,3 +1,4 @@
+import { useDialog } from '@/lib/useDialog';
 import React, { useState, useMemo } from 'react';
 import { X, Search, Plus, Shield, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,7 @@ interface RacePickerModalProps {
 type Step = 'race' | 'lineage' | 'feat' | 'skill_1';
 
 export const RacePickerModal: React.FC<RacePickerModalProps> = ({ onConfirm, onClose }) => {
+  const dialog=useDialog(onClose);
   const [step, setStep] = useState<Step>('race');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<RaceTemplate | null>(null);
@@ -61,7 +63,7 @@ export const RacePickerModal: React.FC<RacePickerModalProps> = ({ onConfirm, onC
                 selected?.name === race.name && 'bg-accent/5 border-l-2 border-accent'
               )}>
                 <div className="font-bold text-sm text-slate-800">{race.name}</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">{race.size} · {race.speed} ft · {race.languages.join(', ')}</div>
+                <div className="text-[10px] text-slate-400 mt-0.5">{race.size} · {race.speed} ft</div>
               </button>
             </li>
           ))}
@@ -75,7 +77,7 @@ export const RacePickerModal: React.FC<RacePickerModalProps> = ({ onConfirm, onC
             <div>
               <h3 className="font-black text-xl text-slate-900">{selected.name}</h3>
               <p className="text-xs text-slate-500 mt-1">{selected.size} · Speed {selected.speed} ft</p>
-              <p className="text-xs text-slate-500">Languages: {selected.languages.join(', ')}</p>
+              <p className="text-xs text-slate-500">Languages are independent of species. Edit them under Lore.</p>
               <p className="text-sm text-slate-600 leading-relaxed mt-3">{selected.description}</p>
             </div>
             <div className="space-y-2">
@@ -246,7 +248,7 @@ export const RacePickerModal: React.FC<RacePickerModalProps> = ({ onConfirm, onC
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div {...dialog} aria-label="Species" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
@@ -270,7 +272,7 @@ export const RacePickerModal: React.FC<RacePickerModalProps> = ({ onConfirm, onC
                 ))}
               </div>
             )}
-            <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
+            <button aria-label="Close Species" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all">
               <X size={20} />
             </button>
           </div>

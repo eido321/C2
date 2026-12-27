@@ -2,6 +2,7 @@
 // 2024 PHB Level Progression Data
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { artificerLevels } from './artificer';
 import classFeaturesLevelPhb2024 from './classFeaturesLevelPhb2024.json';
 
 /** Proficiency bonus by character level */
@@ -16,7 +17,7 @@ export const PROF_BONUS: Record<number, number> = {
 /** Spell slots per level per casting type */
 export type SpellSlotRow = Partial<Record<number, number>>; // spell level → total slots
 
-// Full casters: Artificer, Bard, Cleric, Druid, Sorcerer, Wizard
+// Full casters: Bard, Cleric, Druid, Sorcerer, Wizard
 export const FULL_CASTER_SLOTS: Record<number, SpellSlotRow> = {
   1:  { 1:2 },
   2:  { 1:3 },
@@ -40,9 +41,9 @@ export const FULL_CASTER_SLOTS: Record<number, SpellSlotRow> = {
   20: { 1:4, 2:3, 3:3, 4:3, 5:3, 6:2, 7:2, 8:1, 9:1 },
 };
 
-// Half casters: Paladin, Ranger (spellcasting begins at level 2)
+// Half casters: Artificer, Paladin and Ranger (level 1)
 export const HALF_CASTER_SLOTS: Record<number, SpellSlotRow> = {
-  1:  {},
+  1:  { 1:2 },
   2:  { 1:2 },
   3:  { 1:3 },
   4:  { 1:3 },
@@ -91,7 +92,7 @@ export const WARLOCK_SLOTS: Record<number, SpellSlotRow> = {
 export type CastingType = 'full' | 'half' | 'warlock' | 'none';
 
 export const CLASS_CASTING_TYPE: Record<string, CastingType> = {
-  Artificer: 'full',
+  Artificer: 'half',
   Barbarian: 'none',
   Bard:      'full',
   Cleric:    'full',
@@ -142,7 +143,7 @@ export interface LevelFeature {
 }
 
 /** Per-class level-up features from the PHB (2024) extract; regenerate with `node scripts/generate-class-features-from-phb.mjs`. */
-export const CLASS_FEATURES = classFeaturesLevelPhb2024 as Record<string, Record<number, LevelFeature[]>>;
+export const CLASS_FEATURES = {...classFeaturesLevelPhb2024,Artificer:artificerLevels} as Record<string, Record<number, LevelFeature[]>>;
 
 
 /** Returns the features gained when leveling from (level-1) to level */

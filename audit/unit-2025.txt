@@ -1,0 +1,50 @@
+
+> react-example@0.0.0 test
+> tsx --test tests/*.test.ts
+
+✔ every two-class split through level 20, slot pools and reversed order (17.3615ms)
+✔ all cross-class specialist pairs at 3+3, 5+5, 11+9 and 9+11 (51.4281ms)
+✔ 2025 Artificer advancement, training, legacy conversion and specialist grants (1.1658ms)
+✔ all terrains restore prior spell states and keep another caster’s copies (0.6281ms)
+✔ Wild Shape cost, Natural Recovery limits, spent bits and rest refresh (0.4202ms)
+✔ conditional temporary HP, distinct psionic pools and nonstacking attacks (0.4239ms)
+✔ switching star map and Bard discoveries respects ownership, spell levels and class limits (0.5813ms)
+✔ ward before temporary HP, rest events and nonstacking defenses (0.5015ms)
+✔ Artificer • levels 1–20 (5.95ms)
+✔ Barbarian • levels 1–20 (3.8761ms)
+✔ Bard • levels 1–20 (3.567ms)
+✔ Cleric • levels 1–20 (2.5748ms)
+✔ Druid • levels 1–20 (2.574ms)
+✔ Fighter • levels 1–20 (2.4091ms)
+✔ Monk • levels 1–20 (1.7641ms)
+✔ Paladin • levels 1–20 (2.1443ms)
+✔ Ranger • levels 1–20 (2.7521ms)
+✔ Rogue • levels 1–20 (1.9598ms)
+✔ Sorcerer • levels 1–20 (3.4477ms)
+✔ Warlock • levels 1–20 (2.2006ms)
+✔ Wizard • levels 1–20 (2.5653ms)
+✔ independent slot boxes survive resync and Pact tier changes (0.1368ms)
+✔ CON, minimum roll, Tough, ability modifiers, overrides (0.1312ms)
+✔ legacy imports, corrupt fields, round trip (1.5641ms)
+✔ every spell resolves by canonical and legacy name (0.8604ms)
+✔ multiclass prerequisites, starting proficiencies and import invariants (3.6406ms)
+✔ shared caster levels round by class, single caster retains its own table, pact spending migrates (0.5362ms)
+✔ all PHB subclass unlocks, level 3–20 (2.9422ms)
+✔ all subclass grants map to spells and merge without duplication (5.4022ms)
+✔ third caster picks are based on subclass level (0.3463ms)
+✔ Wild Shape and Moon caps (0.2073ms)
+✔ rest, exhaustion and class recovery keep manual tracks intact (0.747ms)
+✔ armor, shield, competing unarmored formulas, overrides and carrying (0.3595ms)
+✔ 38 weapon prices, weights, mastery and 13 armor entries (0.4848ms)
+✔ starting wealth and currency (0.3445ms)
+✔ 16 PHB backgrounds and species speed (6.8871ms)
+✔ feat gating and ability choices (0.5593ms)
+✔ multiclass orders preserve notes, bookmarks and class languages (0.1953ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 428.5198

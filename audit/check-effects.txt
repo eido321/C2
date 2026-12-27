@@ -1,0 +1,16 @@
+
+> react-example@0.0.0 test:browser
+> playwright test tests/browser.spec.mjs --workers=1 -g Warlock learns|open item effects|mobile rules library
+
+[WebServer] (node:35016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:16896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\browser.spec.mjs:458:1 › mobile rules library searches five indexes without changing saves (1.3s)
+  ok 2 tests\browser.spec.mjs:481:1 › Warlock learns invocations, applies temporary HP and tracks pact attacks through reload (2.6s)
+  ok 3 tests\browser.spec.mjs:501:1 › open item effects copy to inventory and creature blocks distinguish index entries (962ms)
+
+  3 passed (7.0s)

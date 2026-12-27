@@ -1,0 +1,11 @@
+[WebServer] (node:38728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:38072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\accounts.spec.mjs:39:1 › registration, guest copy, autosave, sign-out, isolation, remote reload and conflict (4.2s)
+  ok 2 tests\accounts.spec.mjs:66:1 › Google verification boundary, session binding, invalid credentials and sign-out (65ms)
+
+  2 passed (7.5s)

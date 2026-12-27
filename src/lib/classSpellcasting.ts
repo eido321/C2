@@ -10,6 +10,7 @@ export function getDefaultSpellcastingAbility(className: string): Ability {
     Bard: 'cha',
     Cleric: 'wis',
     Druid: 'wis',
+    Monk: 'wis',
     Paladin: 'cha',
     Ranger: 'wis',
     Sorcerer: 'cha',

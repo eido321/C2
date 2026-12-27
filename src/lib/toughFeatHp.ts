@@ -1,3 +1,4 @@
+import {benefits} from './choices';
 import type { Character, Feature } from '@/types';
 
 /** All feat / trait rows we scan for the 2024 PHB Tough Origin feat. */
@@ -10,7 +11,7 @@ function allNamedFeatures(c: Character): Feature[] {
  * Matches `Tough`, `Feat: Tough`, and leading `Feat: Tough` variants.
  */
 export function characterHasToughFeat(c: Character): boolean {
-  return allNamedFeatures(c).some((f) => {
+  return benefits(c).feat('Tough') || allNamedFeatures(c).some((f) => {
     const n = f.name.trim().toLowerCase();
     return n === 'tough' || n === 'feat: tough' || n.startsWith('feat: tough');
   });

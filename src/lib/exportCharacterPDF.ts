@@ -1,3 +1,5 @@
+import {benefits} from './choices';
+import { printSummary } from './printSummary';
 import { PDFDocument } from 'pdf-lib';
 import { Character, Ability } from '@/types';
 import { maxSpellSlotTrackerSlots } from '@/config/constants';
@@ -9,7 +11,8 @@ export async function exportCharacterPDF(character: Character): Promise<void> {
   const profBonus = character.proficiencyBonus ?? getProficiencyBonus(character.level);
 
   // Load the template PDF from the public folder
-  const res = await fetch('/sheet.pdf');
+  if (character.classes || !__HAS_SHEET_PDF__) return download(await printSummary(character), character);
+  const res = await fetch(import.meta.env.BASE_URL + 'sheet.pdf');
   if (!res.ok) throw new Error('Could not load sheet.pdf template');
   const templateBytes = await res.arrayBuffer();
   const pdfDoc = await PDFDocument.load(templateBytes);
@@ -34,7 +37,7 @@ export async function exportCharacterPDF(character: Character): Promise<void> {
   set('Prof Bonus',       formatBonus(profBonus));
 
   // ── Combat stats ──────────────────────────────────────────────────────────
-  set('AC',        character.ac);
+  set('AC', character.ac + benefits(character).ac + aggregateSpecialInventoryModifiers(character.specialInventoryItems).ac);
   set('Current HP', character.hp.current);
   set('Temp HP',   character.hp.temp || 0);
   set('Max HP',    character.hp.max);
@@ -47,14 +50,14 @@ export async function exportCharacterPDF(character: Character): Promise<void> {
       character.speed || '30ft',
       character.equippedArmor,
       character.abilities.str,
-    )}ft`,
+    )+benefits(character).speed}ft`,
   );
   set('EXHAUSTION', character.exhaustion || 0);
   {
     const invMods = aggregateSpecialInventoryModifiers(character.specialInventoryItems);
     const dexMod = getModifier(character.abilities.dex);
     const misc = character.initiative ?? 0;
-    const prof = character.initiativeProficient ? profBonus : 0;
+    const prof = benefits(character).alert || character.initiativeProficient ? profBonus : 0;
     set('INIT', formatBonus(dexMod + prof + misc + invMods.initiative));
   }
 
@@ -186,7 +189,7 @@ export async function exportCharacterPDF(character: Character): Promise<void> {
   // Spell slot totals (capped to PHB tracker layout)
   for (let lvl = 1; lvl <= 9; lvl++) {
     const slot = character.spellcasting.slots[lvl] ?? { total: 0, expended: 0 };
-    const cap = maxSpellSlotTrackerSlots(lvl);
+    const cap = maxSpellSlotTrackerSlots(lvl, character.class);
     const total = Math.min(Math.max(slot.total, 0), cap);
     if (total > 0) set(`SPELL SLOT TOTAL ${lvl}`, total);
   }
@@ -244,6 +247,10 @@ export async function exportCharacterPDF(character: Character): Promise<void> {
     });
   }
 
+  return download(pdfDoc, character);
+}
+
+async function download(pdfDoc: PDFDocument, character: Character) {
   // ── Trigger download ──────────────────────────────────────────────────────
   const pdfBytes = await pdfDoc.save();
   const blob = new Blob([pdfBytes], { type: 'application/pdf' });
