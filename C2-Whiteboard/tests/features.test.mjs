@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 import {PGlite} from '@electric-sql/pglite';
 import {PDFDocument, PDFName} from 'pdf-lib';
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {preview} from 'vite';
 import {createLibrary} from '../server/library.js';
 
@@ -73,17 +74,26 @@ async function download(p, name) {
   return readFile(await file.path());
 }
 
+/** Text printed on each PDF page, outside of form fields. */
+async function pageTexts(bytes) {
+  const task = getDocument({data: new Uint8Array(bytes), verbosity: 0});
+  const pdf = await task.promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i += 1) {
+    const {items} = await (await pdf.getPage(i)).getTextContent();
+    pages.push(items.map((item) => item.str).join(' ').replace(/\s+/g, ' '));
+  }
+  await task.destroy();
+  return pages;
+}
+
 test('every shipped template opens, persists, and exports a fillable PDF', async (t) => {
-  const p = await open(t);
-  await button(p, /Blank canvas/).waitFor();
-  const dialogs = [];
-  p.on('dialog', async (d) => {
-    dialogs.push(d.message());
-    await d.accept();
-  });
-  const names = await p.locator('button h3').allTextContents();
+  const workers = await Promise.all([open(t), open(t), open(t)]);
+  await button(workers[0], /Blank canvas/).waitFor();
+  const names = await workers[0].locator('button h3').allTextContents();
   assert.ok(names.length >= 14);
-  for (const name of names.filter((n) => n !== 'Blank canvas')) {
+  const queue = names.filter((n) => n !== 'Blank canvas');
+  const checkTemplate = async (p, name) => {
     await p
       .locator('button')
       .filter({has: p.getByRole('heading', {name, exact: true})})
@@ -96,6 +106,17 @@ test('every shipped template opens, persists, and exports a fillable PDF', async
     const bytes = await download(p, 'Export PDF');
     const pdf = await PDFDocument.load(bytes);
     assert.ok(pdf.getForm().getFields().length > 0, name);
+    const caster = b.blocks.some((x) => x.type === 'spellList');
+    assert.ok(pdf.getPageCount() >= (caster ? 3 : 2), name + ' has one page per sheet');
+    for (const page of pdf.getPages().slice(0, caster ? 3 : 2)) {
+      assert.deepEqual([page.getWidth(), page.getHeight()], [1278 + 96, 1660 + 96], name);
+    }
+    for (const type of ['characterHeader', 'hitPoints', 'deathSaves', 'attacks', 'coins', 'training']) {
+      assert.ok(b.blocks.some((x) => x.type === type), name + ' has ' + type);
+    }
+    const overlap = b.blocks.find((x, i) => b.blocks.slice(i + 1).some((y) =>
+      x.x < y.x + y.width && y.x < x.x + x.width && x.y < y.y + y.height && y.y < x.y + x.height));
+    assert.equal(overlap, undefined, name + ' has no overlapping blocks');
     await p.getByLabel('Sheet name').fill('Awaiting import');
     await p
       .locator('header input[type=file]')
@@ -107,7 +128,13 @@ test('every shipped template opens, persists, and exports a fillable PDF', async
       b.blocks.map((b) => b.id),
     );
     await button(p, 'Templates').click();
-  }
+  };
+  await Promise.all(
+    workers.map(async (p) => {
+      p.on('dialog', (d) => d.accept());
+      for (let name = queue.shift(); name; name = queue.shift()) await checkTemplate(p, name);
+    }),
+  );
 });
 
 test('all eight block editors, layers, canvas, shortcuts, PDF and JSON round trips', async (t) => {
@@ -527,9 +554,11 @@ test('spell levels and display settings can be changed for individual spells', a
   assert.deepEqual(block.content.groups[0].spells.map((entry) => entry.range), ['150 ft', '30 ft']);
   assert.equal(block.content.groups[0].spells[1].columns, undefined);
 
-  const pdf = await PDFDocument.load(await download(p, 'Export PDF'));
+  const exported = await download(p, 'Export PDF');
+  const pdf = await PDFDocument.load(exported);
   const fireBoltId = block.content.groups[0].spells[0].id;
-  assert.match(pdf.getForm().getTextField(`${block.id}.spell.${fireBoltId}.meta`).getText(), /Range: 150 ft/);
+  assert.equal(pdf.getForm().getTextField(`${block.id}.spell.${fireBoltId}.name`).getText(), 'Fire Bolt');
+  assert.match((await pageTexts(exported))[0], /Range 150 ft/);
   await canvas.getByText('Spells', {exact: true}).click();
   await button(fireBolt, 'Edit Fire Bolt').click();
   await fireBolt.getByLabel('Use list display settings').check();
@@ -705,4 +734,213 @@ test('typography controls update rendered stat text and survive refresh',async t
   const before=await size();await pane.getByRole('slider',{name:/Font size/}).press('End');assert.ok(await size()>before*2);
   await pane.getByLabel('Font color').fill('#006633');await saved(p);await p.reload();
   assert.equal(await value.evaluate(el=>getComputedStyle(el).color),'rgb(0, 102, 51)');
+});
+
+test('PDF pages mirror the board and carry hidden rows, slots and edits back', async (t) => {
+  const p = await open(t);
+  const spell = (id, extra = {}) => ({id, name: 'Spell ' + id, prepared: true, description: 'About ' + id, ...extra});
+  const board = {
+    id: 'mirror', name: 'Mirror', groups: [], viewport: {pan: {x: 0, y: 0}, zoom: 1}, updatedAt: Date.now(),
+    blocks: [
+      {id: 'gear', type: 'list', x: 100, y: 200, width: 260, height: 190,
+        content: {title: 'Gear', ordered: true, items: ['1. literal', ...Array.from({length: 13}, (_, i) => 'Item ' + i)]}},
+      {id: 'below', type: 'statBlock', x: 100, y: 400, width: 120, height: 110, content: {label: 'AC', value: '17'}},
+      {id: 'tilted', type: 'text', x: 400, y: 200, width: 200, height: 60, rotation: 90, content: {text: 'Sideways'}},
+      {id: 'secret', type: 'text', x: 0, y: 0, width: 100, height: 60, hidden: true, content: {text: 'Hidden'}},
+      {id: 'magic', type: 'spellList', x: 700, y: 200, width: 360, height: 500,
+        content: {title: 'Magic', showHeader: false, columns: [], groups: [
+          {id: 'g1', level: 1, slotsTotal: 4, slotsExpended: 1, spells: [spell('a'), spell('b', {expanded: true})]},
+        ]}},
+    ],
+  };
+  await p.evaluate((b) => localStorage.setItem('c2_whiteboard_v1', JSON.stringify(b)), board);
+  await p.goto(base + '/whiteboard');
+  await saved(p);
+  const bytes = await download(p, 'Export PDF');
+  const pdf = await PDFDocument.load(bytes);
+  const form = pdf.getForm();
+  const [first] = pdf.getPages();
+  assert.deepEqual([first.getWidth(), first.getHeight()], [960 + 96, 500 + 96]);
+  const pageOf = (field) => pdf.getPages().findIndex((page) => page.ref === field.acroField.getWidgets()[0].P());
+  const rectOf = (field) => field.acroField.getWidgets()[0].getRectangle();
+
+  // A long list neither grows nor pushes its neighbours; the rest continues on page two.
+  const value = rectOf(form.getTextField('below.value'));
+  const top = first.getHeight() - value.y - value.height;
+  assert.ok(top > 48 + 200 && top < 48 + 310, 'stat stays where the board puts it: ' + top);
+  assert.equal(pageOf(form.getTextField('gear.item.0.text')), 0);
+  assert.equal(pageOf(form.getTextField('gear.item.13.text')), 1);
+  const sideways = rectOf(form.getTextField('tilted.text'));
+  assert.ok(sideways.height > sideways.width * 3, 'rotation is kept');
+  assert.equal(form.getFieldMaybe('secret.text'), undefined);
+
+  assert.equal(pageOf(form.getTextField('magic.spell.b.description')), 0);
+  assert.equal(pageOf(form.getTextField('magic.spell.a.description')), 1);
+  const texts = await pageTexts(bytes);
+  assert.match(texts[0], /More on page 2/);
+  assert.match(texts[1], /Gear \(continued\)/i);
+
+  p.on('dialog', (d) => d.accept());
+  form.getTextField('magic.group.g1.remaining').setText('1');
+  form.getTextField('gear.item.13.text').setText('Lantern');
+  form.getTextField('magic.spell.a.description').setText('Rewritten');
+  await p.locator('header input[type=file]').setInputFiles({
+    name: 'mirror.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save({updateFieldAppearances: false})),
+  });
+  await p.waitForFunction(() => localStorage.getItem('c2_whiteboard_v1').includes('Lantern'));
+  const blocks = (await draft(p)).blocks;
+  const find = (id) => blocks.find((b) => b.id === id).content;
+  assert.equal(find('magic').groups[0].slotsExpended, 3);
+  assert.equal(find('magic').groups[0].spells[0].description, 'Rewritten');
+  assert.equal(find('gear').items[0], '1. literal');
+  assert.equal(find('gear').items[13], 'Lantern');
+});
+
+test('sheet elements add from the palette, tick on the canvas, and round trip through PDF and JSON', async (t) => {
+  const p = await open(t);
+  p.on('dialog', (d) => d.accept());
+  await button(p, /Blank canvas/).click();
+  const pane = p.locator('aside').last();
+  const elements = {
+    characterHeader: 'Character Header', abilityCard: 'Ability Card', skillList: 'Skills & Saves', tickStat: 'Tick-box Stat',
+    hitPoints: 'Hit Points', deathSaves: 'Death Saves', conditions: 'Conditions', attacks: 'Attacks', resource: 'Class Resource',
+    coins: 'Coins', subclassSpells: 'Subclass Spells', training: 'Equipment Training', companion: 'Companion',
+  };
+  for (const label of Object.values(elements)) {
+    await button(p, new RegExp('^' + label)).first().click();
+    await pane.locator('input').first().waitFor();
+  }
+  await saved(p);
+  // Spread the elements out so nothing covers anything else.
+  await p.evaluate(() => {
+    const board = JSON.parse(localStorage.getItem('c2_whiteboard_v1'));
+    let y = 0;
+    for (const block of board.blocks) { block.x = 0; block.y = y; y += block.height + 20; }
+    localStorage.setItem('c2_whiteboard_v1', JSON.stringify(board));
+  });
+  await p.reload();
+  await saved(p);
+  const added = (await draft(p)).blocks;
+  assert.deepEqual(added.map((b) => b.type).sort(), Object.keys(elements).sort());
+  const id = (type) => added.find((b) => b.type === type).id;
+  const content = async (type) => (await draft(p)).blocks.find((b) => b.type === type).content;
+
+  // Ticks work straight from the canvas.
+  await p.getByTitle('Fit to content').click();
+  await p.locator('main').getByRole('button', {name: 'Death save success 1', exact: true}).click();
+  await saved(p);
+  assert.deepEqual((await content('deathSaves')).successes, [true, false, false]);
+
+  // The properties panel edits every value; a new score also updates the modifier.
+  const layers = p.locator('aside').first();
+  await layers.locator('[draggable=true]').filter({hasText: added.find((b) => b.type === 'abilityCard').content.label}).locator('span[title]').click();
+  await pane.getByLabel('Score', {exact: true}).fill('18');
+  await saved(p);
+  assert.equal((await content('abilityCard')).modifier, '+4');
+
+  const pdf = await PDFDocument.load(await download(p, 'Export PDF'));
+  const form = pdf.getForm();
+  const edits = {
+    characterHeader: ['name', 'Mira'], skillList: ['rows.0.bonus', '+7'], tickStat: ['value', '19'], hitPoints: ['current', '31'],
+    conditions: ['exhaustion', '2'], attacks: ['rows.0.name', 'Moonblade'], resource: ['rows.0.value', '4'], coins: ['gp', '250'],
+    subclassSpells: ['rows.0.spells', 'Bless'], training: ['tools', 'Lute'], companion: ['abilities.0.score', '14'],
+  };
+  for (const [type, [path, value]] of Object.entries(edits)) form.getTextField(id(type) + '.' + path).setText(value);
+  assert.equal(form.getCheckBox(id('deathSaves') + '.successes.0').isChecked(), true);
+  form.getCheckBox(id('deathSaves') + '.failures.2').check();
+  form.getCheckBox(id('training') + '.heavy').check();
+  await p.locator('header input[type=file]').setInputFiles({
+    name: 'sheet.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save({updateFieldAppearances: false})),
+  });
+  await p.waitForFunction(() => localStorage.getItem('c2_whiteboard_v1').includes('Moonblade'));
+  const at = (value, path) => path.split('.').reduce((v, key) => v[key], value);
+  for (const [type, [path, value]] of Object.entries(edits)) assert.equal(at(await content(type), path), value, type);
+  assert.deepEqual((await content('deathSaves')).failures, [false, false, true]);
+  assert.equal((await content('training')).heavy, true);
+
+  const before = (await draft(p)).blocks;
+  const json = await download(p, 'Export JSON');
+  await p.getByLabel('Sheet name').fill('Awaiting import');
+  await p.locator('header input[type=file]').setInputFiles({name: 'sheet.json', mimeType: 'application/json', buffer: json});
+  await p.waitForFunction(() => document.querySelector('header input').value !== 'Awaiting import');
+  await saved(p);
+  assert.deepEqual((await draft(p)).blocks, before);
+});
+
+test('spell table, short spell slots and titled two-column text export and import', async (t) => {
+  const p = await open(t);
+  p.on('dialog', (d) => d.accept());
+  await button(p, /Blank canvas/).click();
+  const pane = p.locator('aside').last();
+  const content = async (type) => (await draft(p)).blocks.find((b) => b.type === type);
+  await button(p, /^Text Notes/).first().click();
+  await pane.getByLabel('Text title').fill('Class Features');
+  await pane.getByLabel('Two columns').check();
+  await button(p, /^Spell Slots Track/).first().click();
+  await pane.getByLabel('Levels 1–5 only').check();
+  assert.equal(await pane.getByLabel(/^Level \d total$/).count(), 5);
+  await button(p, /^Spell Table/).click();
+  await saved(p);
+  const list = await content('spellList');
+  const spell = list.content.groups.flatMap((g) => g.spells)[0];
+  const pdf = await PDFDocument.load(await download(p, 'Export PDF'));
+  const form = pdf.getForm();
+  const text = await content('text');
+  assert.equal(form.getTextField(text.id + '.title').getText(), 'Class Features');
+  const slots = await content('spellSlots');
+  assert.ok(form.getFieldMaybe(slots.id + '.total4'));
+  assert.equal(form.getFieldMaybe(slots.id + '.total5'), undefined);
+  const key = list.id + '.spell.' + spell.id;
+  form.getTextField(key + '.range').setText('90 ft');
+  form.getTextField(key + '.castingTime').setText('Bonus action');
+  form.getCheckBox(key + '.ritual').check();
+  form.getTextField(text.id + '.title').setText('Feats');
+  await p.locator('header input[type=file]').setInputFiles({
+    name: 'spells.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await pdf.save({updateFieldAppearances: false})),
+  });
+  await p.waitForFunction(() => localStorage.getItem('c2_whiteboard_v1').includes('90 ft'));
+  const after = (await content('spellList')).content.groups.flatMap((g) => g.spells)[0];
+  assert.deepEqual([after.range, after.castingTime, after.ritual], ['90 ft', 'Bonus action', true]);
+  assert.equal((await content('text')).content.title, 'Feats');
+  assert.equal((await content('text')).content.columns, 2);
+});
+
+test('the original spell list and the new spell table are separate blocks and switch without losing anything', async (t) => {
+  const p = await open(t);
+  await button(p, /Blank canvas/).click();
+  const pane = p.locator('aside').last();
+  const canvas = p.locator('main');
+  const style = pane.getByRole('group', {name: 'Spell book layout'});
+  const content = async (i) => (await draft(p)).blocks[i].content;
+
+  await button(p, /^Spell List Spells/).click();
+  await saved(p);
+  const original = await content(0);
+  assert.notEqual(original.layout, 'table');
+  assert.equal(original.showHeader, true);
+  assert.equal(original.groups[1].slotsTotal, 2);
+  await button(canvas, 'Spend 1st Level slot').click();
+  await saved(p);
+  const spent = await content(0);
+  assert.equal(await button(style, 'Spell cards').getAttribute('aria-pressed'), 'true');
+  await button(style, 'Spell table').click();
+  await canvas.getByText('Casting Time', {exact: true}).waitFor();
+  assert.equal(await canvas.getByTitle('Slots remaining').textContent(), '1/2 slots');
+  await button(style, 'Spell cards').click();
+  await saved(p);
+  assert.deepEqual(await content(0), {...spent, layout: 'cards'});
+  await p.keyboard.press('Escape');
+  await p.locator('aside').first().locator('[draggable=true]').first().getByTitle('Hide', {exact: true}).click();
+
+  await button(p, /^Spell Table/).click();
+  await saved(p);
+  const table = await content(1);
+  assert.equal(table.layout, 'table');
+  assert.equal(await canvas.getByRole('article').count(), 16);
+  await button(style, 'Spell cards').click();
+  assert.equal(await canvas.getByRole('article').count(), 4, 'blank lines are hidden as cards');
+  await button(style, 'Spell table').click();
+  assert.equal(await canvas.getByRole('article').count(), 16);
+  await saved(p);
+  assert.deepEqual(await content(1), table);
 });

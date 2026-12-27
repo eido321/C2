@@ -8,7 +8,24 @@ export type BlockType =
   | 'image'
   | 'divider'
   | 'list'
-  | 'spellList';
+  | 'spellList'
+  | SheetBlockType;
+
+/** Elements that mirror the boxes of a printed character sheet. */
+export type SheetBlockType =
+  | 'characterHeader'
+  | 'abilityCard'
+  | 'skillList'
+  | 'tickStat'
+  | 'hitPoints'
+  | 'deathSaves'
+  | 'conditions'
+  | 'attacks'
+  | 'resource'
+  | 'coins'
+  | 'subclassSpells'
+  | 'training'
+  | 'companion';
 
 export type TextAlign = 'left' | 'center' | 'right';
 
@@ -28,6 +45,9 @@ export interface AbilityScore {
 }
 
 export interface TextContent {
+  title?: string;
+  /** Lays the text out in one column (default) or two. */
+  columns?: number;
   text: string;
 }
 
@@ -127,6 +147,8 @@ export interface SpellLevelGroup {
 
 export interface SpellListContent {
   title?: string;
+  /** Cards by default; a table has one ruled row per spell. */
+  layout?: 'cards' | 'table';
   /** Spellcasting summary header, shown when `showHeader` is true. */
   showHeader: boolean;
   ability?: string;
@@ -137,10 +159,149 @@ export interface SpellListContent {
   groups: SpellLevelGroup[];
 }
 
+export interface CharacterHeaderContent {
+  name: string;
+  background: string;
+  className: string;
+  species: string;
+  subclass: string;
+  level: string;
+  xp: string;
+  /** Shows the age, height, eyes… half of the card. */
+  showLooks: boolean;
+  age: string;
+  height: string;
+  weight: string;
+  eyes: string;
+  hair: string;
+  skin: string;
+  features: string;
+}
+
+export interface SkillRow {
+  name: string;
+  bonus: string;
+  proficient: boolean;
+  expertise: boolean;
+}
+
+export interface AbilityCardContent {
+  label: string;
+  score: string;
+  modifier: string;
+  showSave: boolean;
+  save: {proficient: boolean; bonus: string};
+  skills: SkillRow[];
+}
+
+export interface SkillListContent {
+  title: string;
+  showExpertise: boolean;
+  rows: (SkillRow & {ability: string})[];
+}
+
+export interface TickStatContent {
+  label: string;
+  showValue: boolean;
+  value: string;
+  tickLabel: string;
+  ticked: boolean;
+}
+
+export interface HitPointsContent {
+  current: string;
+  temp: string;
+  max: string;
+  diceSpent: string;
+  diceMax: string;
+}
+
+export interface DeathSavesContent {
+  successes: boolean[];
+  failures: boolean[];
+}
+
+export interface ConditionsContent {
+  exhaustion: string;
+  conditions: {name: string; active: boolean}[];
+}
+
+export interface AttackRow {
+  name: string;
+  bonus: string;
+  damage: string;
+  notes: string;
+}
+
+export interface AttacksContent {
+  title: string;
+  rows: AttackRow[];
+}
+
+export interface ResourceContent {
+  title: string;
+  rows: {label: string; value: string}[];
+}
+
+export interface CoinsContent {
+  cp: string;
+  sp: string;
+  ep: string;
+  gp: string;
+  pp: string;
+  showOther: boolean;
+  other: string;
+}
+
+export interface SubclassSpellsContent {
+  title: string;
+  levelLabel: string;
+  rows: {level: string; spells: string}[];
+}
+
+export interface TrainingContent {
+  light: boolean;
+  medium: boolean;
+  heavy: boolean;
+  shields: boolean;
+  showWeaponTicks: boolean;
+  simple: boolean;
+  martial: boolean;
+  improvised: boolean;
+  weapons: string;
+  tools: string;
+}
+
+export interface CompanionContent extends HitPointsContent {
+  name: string;
+  size: string;
+  type: string;
+  ac: string;
+  initiative: string;
+  speed: string;
+  abilities: {label: string; score: string; modifier: string; save: string}[];
+  senses: string;
+  traits: string;
+  attacks: AttackRow[];
+}
+
 export type BlockContentMap = {
+  characterHeader: CharacterHeaderContent;
+  abilityCard: AbilityCardContent;
+  skillList: SkillListContent;
+  tickStat: TickStatContent;
+  hitPoints: HitPointsContent;
+  deathSaves: DeathSavesContent;
+  conditions: ConditionsContent;
+  attacks: AttacksContent;
+  resource: ResourceContent;
+  coins: CoinsContent;
+  subclassSpells: SubclassSpellsContent;
+  training: TrainingContent;
+  companion: CompanionContent;
   text: TextContent;
   heading: HeadingContent;
-  spellSlots: {rows:import('../lib/slotRows').SlotRow[]};
+  spellSlots: {rows:import('../lib/slotRows').SlotRow[]; /** 5 shows only levels 1–5, for half casters. */ levels?: number};
   abilityScore: {ability:string; modifier:string; saveDc:string; attackBonus:string};
   abilityScores: AbilityScoresContent;
   statBlock: StatBlockContent;

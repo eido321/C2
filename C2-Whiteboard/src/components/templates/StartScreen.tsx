@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useRef} from 'react';
 import {ArrowRight, FilePlus2, ScrollText, LogIn} from 'lucide-react';
 import type {Block, WhiteboardTemplate} from '@/types';
-import {BLOCK_LABELS} from '@/lib/blockDefaults';
+import {splitSheets} from '@/lib/sheets';
 import {TEMPLATE_GROUPS} from '@/data/templates';
 
 interface Props { children: React.ReactNode; busy: boolean;
@@ -21,7 +21,7 @@ function TemplatePreview({blocks, accent}: {blocks: Block[]; accent: string}) {
   const maxY = Math.max(...blocks.map((b) => b.y + b.height));
   const w = maxX - minX;
   const h = maxY - minY;
-  const scale = Math.min(240 / w, 130 / h);
+  const scale = Math.min(186 / w, 118 / h);
 
   return (
     <div className="relative h-[130px] w-full overflow-hidden rounded-lg border border-slate-200 bg-parchment">
@@ -64,7 +64,7 @@ function TemplateCard({
       <h3 className="font-display text-lg font-bold text-ink">{template.name}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{template.description}</p>
       <span className="mt-3 text-xs font-medium text-slate-400">
-        {blocks.length} blocks · {BLOCK_LABELS.abilityScores}, {BLOCK_LABELS.statBlock}…
+        {blocks.length} blocks · {splitSheets(blocks).length} pages
       </span>
     </button>
   );

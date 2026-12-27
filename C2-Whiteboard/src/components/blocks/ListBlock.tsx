@@ -11,7 +11,7 @@ import {
   withListItemText,
 } from '@/lib/listContent';
 import {cn} from '@/lib/utils';
-import type {BlockViewProps} from './shared';
+import {pdfCheck, pdfText, type BlockViewProps} from './shared';
 
 export function ListBlock({block, editing, update}: BlockViewProps<'list'>) {
   const {content, style} = block;
@@ -89,6 +89,7 @@ export function ListBlock({block, editing, update}: BlockViewProps<'list'>) {
       const checked = listItemChecked(item);
       return (
         <button
+          {...pdfCheck(`item.${index}.checked`, checked, 'box')}
           type="button"
           onClick={() => editing && setChecked(index, !checked)}
           onPointerDown={(e) => e.stopPropagation()}
@@ -120,17 +121,18 @@ export function ListBlock({block, editing, update}: BlockViewProps<'list'>) {
           onChange={(e) => update({title: e.target.value})}
           onPointerDown={(e) => e.stopPropagation()}
           placeholder="List title"
+          style={{textAlign: style?.align}}
           className="mb-2 border-b border-gold/40 bg-transparent pb-1 font-display text-[0.933em] font-bold uppercase tracking-wide text-accent outline-none placeholder:text-accent/35"
         />
       ) : content.title ? (
-        <div className="mb-2 border-b border-gold/40 pb-1 font-display text-[0.933em] font-bold uppercase tracking-wide text-accent">
+        <div {...pdfText('title')} data-pdf-title style={{textAlign: style?.align}} className="mb-2 border-b border-gold/40 pb-1 font-display text-[0.933em] font-bold uppercase tracking-wide text-accent">
           {content.title}
         </div>
       ) : null}
 
       <div data-canvas-wheel="internal-scroll" className="no-scrollbar min-h-0 flex-1 space-y-1.5 overflow-auto overscroll-contain pr-1 font-serif text-ink-soft" style={{fontSize}}>
         {items.map((item, i) => (
-          <div key={i} className="group/list-row flex items-start gap-2" style={{paddingLeft: listItemIndent(item) * 16}}>
+          <div key={i} data-pdf-row="item" className="group/list-row flex items-start gap-2" style={{paddingLeft: listItemIndent(item) * 16}}>
             <Marker item={item} index={i} />
             {editing ? (
               <span className="flex flex-1 items-start gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
@@ -158,6 +160,7 @@ export function ListBlock({block, editing, update}: BlockViewProps<'list'>) {
               </span>
             ) : (
               <span
+                {...pdfText(`item.${i}.text`)}
                 className={cn(
                   'min-w-0 flex-1 whitespace-pre-wrap leading-snug',
                   content.checklist && listItemChecked(item) && 'text-slate-400 line-through decoration-gold/70',

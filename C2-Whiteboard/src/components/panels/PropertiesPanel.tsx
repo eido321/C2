@@ -33,6 +33,8 @@ import {
 import {cn} from '@/lib/utils';
 import {useWhiteboard} from '@/store/WhiteboardContext';
 import type {WhiteboardAction} from '@/store/reducer';
+import {isSheetBlockType} from '@/lib/sheetFields';
+import {SheetEditor} from './SheetEditor';
 import {SpellListEditor} from './SpellListEditor';
 
 function CollapseButton({onCollapse}: {onCollapse?: () => void}) {
@@ -258,6 +260,15 @@ function ContentEditor({block, dispatch}: {block: Block; dispatch: React.Dispatc
   switch (block.type) {
     case 'text':
       return (
+        <>
+        <label>
+          <span className="field-label">Title (optional)</span>
+          <input aria-label="Text title" value={block.content.title ?? ''} onChange={(e) => setContent({title: e.target.value || undefined})} className="field-input" />
+        </label>
+        <label className="flex items-center justify-between">
+          <span className="text-sm text-slate-600">Two columns</span>
+          <input type="checkbox" checked={block.content.columns === 2} onChange={(e) => setContent({columns: e.target.checked ? 2 : 1})} className="h-4 w-4 accent-[var(--color-accent)]" />
+        </label>
         <label>
           <span className="field-label">Text</span>
           <textarea
@@ -267,6 +278,7 @@ function ContentEditor({block, dispatch}: {block: Block; dispatch: React.Dispatc
             className="field-input resize-none"
           />
         </label>
+        </>
       );
     case 'heading':
       return (
@@ -285,10 +297,13 @@ function ContentEditor({block, dispatch}: {block: Block; dispatch: React.Dispatc
           </label>
         </>
       );
-    case 'spellSlots': return <div className="grid grid-cols-3 gap-2">{block.content.rows.map((r,i)=><label key={i}>
+    case 'spellSlots': return <>
+      <label className="flex items-center justify-between"><span className="text-sm text-slate-600">Levels 1–5 only</span>
+        <input type="checkbox" checked={block.content.levels===5} onChange={e=>setContent({levels:e.target.checked?5:9})} className="h-4 w-4 accent-[var(--color-accent)]"/></label>
+      <div className="grid grid-cols-3 gap-2">{block.content.rows.slice(0,block.content.levels??9).map((r,i)=><label key={i}>
       <span className="field-label">Level {i+1} total</span><input className="field-input" type="number" min={0} max={slotCapacity[i]} value={r.total||''}
         onChange={e=>setContent({rows:block.content.rows.map((row,k)=>k===i?setSlotTotal(row,i,Number(e.target.value)):row)})}/>
-    </label>)}</div>;
+    </label>)}</div></>;
     case 'abilityScore': return <>{castingFields.map(([key,label])=><label key={key}><span className='field-label'>{label}</span><input className='field-input' value={block.content[key]} onChange={e=>setContent({[key]:e.target.value})}/></label>)}</>;
     case 'abilityScores':
       return (
@@ -388,6 +403,8 @@ function ContentEditor({block, dispatch}: {block: Block; dispatch: React.Dispatc
           set={(patch) => setContent(patch as Record<string, unknown>)}
         />
       );
+    default:
+      return <SheetEditor key={block.id} block={block} set={setContent} />;
   }
 }
 
@@ -485,7 +502,8 @@ export function PropertiesPanel({
     block.type === 'image' ||
     block.type === 'list' ||
     block.type === 'abilityScores' ||
-    block.type === 'spellList';
+    block.type === 'spellList' ||
+    isSheetBlockType(block.type);
 
   return (
     <aside

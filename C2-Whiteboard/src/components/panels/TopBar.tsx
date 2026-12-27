@@ -6,9 +6,10 @@ import {useWhiteboard} from '@/store/WhiteboardContext';
 interface Props {
   onOpenStart: (account: boolean) => void;
   onExportSheet: () => void | Promise<void>;
+  exporting: boolean;
 }
 
-export function TopBar({onOpenStart, onExportSheet}: Props) {
+export function TopBar({onOpenStart, onExportSheet, exporting}: Props) {
   const {state, dispatch, saveStatus, saveError, retrySave} = useWhiteboard();
   const {board} = state;
   const fileRef = useRef<HTMLInputElement>(null);
@@ -72,11 +73,12 @@ export function TopBar({onOpenStart, onExportSheet}: Props) {
           <Upload size={16} /> Import sheet
         </button>
         <button
-          className="flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-soft"
+          className="flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-soft disabled:cursor-wait disabled:opacity-70"
+          disabled={exporting}
           onClick={() => void onExportSheet()}
           title="Downloads a PDF with editable form fields. Re-import into the app to continue editing."
         >
-          <FileText size={16} /> Export PDF
+          <FileText size={16} /> {exporting ? 'Exporting…' : 'Export PDF'}
         </button>
         <button className="panel-btn" title="Download an editable JSON backup" onClick={() => exportWhiteboard(board)}>Export JSON</button>
         <button className="editor-exit icon-btn" disabled={saveStatus === 'saving'} onClick={() => openMenu(true)} aria-label="Exit editor" title="Exit editor and return to My sheets">

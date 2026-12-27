@@ -6,6 +6,16 @@ export interface BlockViewProps<T extends BlockType> {
   update: (content: Partial<BlockContentMap[T]>) => void;
 }
 
+/** Marks an element the PDF export turns into an editable text field. The visible text is the value unless `isEmpty`. */
+export function pdfText(key: string, isEmpty = false) {
+  return {'data-pdf-text': key, 'data-pdf-empty': isEmpty || undefined};
+}
+
+/** Marks an element the PDF export turns into a checkbox. */
+export function pdfCheck(key: string, checked: boolean, shape: 'box' | 'diamond' | 'circle') {
+  return {'data-pdf-check': key, 'data-pdf-checked': checked || undefined, 'data-pdf-shape': shape};
+}
+
 const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 export const SPELL_LEVELS = Array.from({length: ORDINAL.length + 1}, (_, level) => level);
 

@@ -9,6 +9,7 @@ import {ListBlock} from './ListBlock';
 import {SpellListBlock} from './SpellListBlock';
 import {StatBlock} from './StatBlock';
 import {TextBlock} from './TextBlock';
+import {SheetBlock} from './SheetBlocks';
 
 interface Props {
   block: Block;
@@ -45,6 +46,8 @@ function Content({block, editing, printable, update}: Props) {
       return <ListBlock block={block} editing={editing} update={update} />;
     case 'spellList':
       return <SpellListBlock block={block} editing={editing} printable={printable} update={update} />;
+    default:
+      return <SheetBlock block={block} editing={editing} update={update} />;
   }
 }
 

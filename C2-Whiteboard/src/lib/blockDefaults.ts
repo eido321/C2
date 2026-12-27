@@ -1,7 +1,9 @@
 import {slotCapacity} from './slotRows';
-import {Dices, Heading, ImageIcon, List, Minus, ScrollText, Shield, Type, type LucideIcon} from 'lucide-react';
-import type {Block, BlockType, SpellLevelGroup} from '@/types';
+import {Dices, Heading, ImageIcon, List, Minus, ScrollText, Shield, Type,
+  IdCard, BicepsFlexed, ListChecks, BadgeCheck, HeartPulse, Skull, Activity, Swords, Flame, Coins, BookMarked, ShieldCheck, PawPrint, type LucideIcon} from 'lucide-react';
+import type {Block, BlockType, SheetBlockType, SpellLevelGroup} from '@/types';
 import {uid} from './utils';
+import {isSheetBlockType, SHEET_DEFAULTS} from './sheetFields';
 
 export const BLOCK_LABELS: Record<BlockType, string> = {
   text: 'Text',
@@ -14,6 +16,19 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   divider: 'Divider',
   list: 'List',
   spellList: 'Spell List',
+  characterHeader: 'Character Header',
+  abilityCard: 'Ability Card',
+  skillList: 'Skills & Saves',
+  tickStat: 'Tick-box Stat',
+  hitPoints: 'Hit Points',
+  deathSaves: 'Death Saves',
+  conditions: 'Conditions',
+  attacks: 'Attacks',
+  resource: 'Class Resource',
+  coins: 'Coins',
+  subclassSpells: 'Subclass Spells',
+  training: 'Equipment Training',
+  companion: 'Companion',
 };
 
 export const BLOCK_ICONS: Record<BlockType, LucideIcon> = {
@@ -27,6 +42,36 @@ export const BLOCK_ICONS: Record<BlockType, LucideIcon> = {
   divider: Minus,
   list: List,
   spellList: ScrollText,
+  characterHeader: IdCard,
+  abilityCard: BicepsFlexed,
+  skillList: ListChecks,
+  tickStat: BadgeCheck,
+  hitPoints: HeartPulse,
+  deathSaves: Skull,
+  conditions: Activity,
+  attacks: Swords,
+  resource: Flame,
+  coins: Coins,
+  subclassSpells: BookMarked,
+  training: ShieldCheck,
+  companion: PawPrint,
+};
+
+/** Starting width and height of the printed-sheet elements. */
+const SHEET_SIZES: Record<SheetBlockType, [number, number]> = {
+  characterHeader: [980, 160],
+  abilityCard: [190, 160],
+  skillList: [220, 520],
+  tickStat: [170, 120],
+  hitPoints: [420, 150],
+  deathSaves: [340, 90],
+  conditions: [640, 130],
+  attacks: [620, 290],
+  resource: [210, 190],
+  coins: [400, 130],
+  subclassSpells: [420, 200],
+  training: [420, 280],
+  companion: [620, 640],
 };
 
 function truncate(value: string, max = 28): string {
@@ -41,7 +86,7 @@ export function deriveBlockName(block: Block): string {
     case 'heading':
       return block.content.text ? `Heading: ${truncate(block.content.text)}` : 'Heading';
     case 'text':
-      return block.content.text ? `Text: ${truncate(block.content.text)}` : 'Text';
+      return block.content.title || block.content.text ? `Text: ${truncate(block.content.title || block.content.text)}` : 'Text';
     case 'statBlock':
       return block.content.label ? `Stat: ${truncate(block.content.label)}` : 'Stat';
     case 'list':
@@ -56,8 +101,26 @@ export function deriveBlockName(block: Block): string {
       return 'Ability Scores';
     case 'divider':
       return 'Divider';
+    case 'characterHeader':
+      return block.content.name ? `Character: ${truncate(block.content.name)}` : BLOCK_LABELS[block.type];
+    case 'abilityCard':
+    case 'tickStat':
+      return block.content.label || BLOCK_LABELS[block.type];
+    case 'skillList':
+    case 'attacks':
+    case 'resource':
+    case 'subclassSpells':
+      return block.content.title || BLOCK_LABELS[block.type];
+    case 'companion':
+      return block.content.name ? `Companion: ${truncate(block.content.name)}` : BLOCK_LABELS[block.type];
+    default:
+      return BLOCK_LABELS[block.type];
   }
 }
+
+/** Empty ruled lines for the table layout. */
+const blankSpellLines = (count: number) =>
+  Array.from({length: count}, () => ({name: '', prepared: false, castingTime: '', components: {v: false, s: false, m: false}}));
 
 /** Convenience factory so templates and defaults build spell groups consistently. */
 export function makeSpellGroup(
@@ -121,6 +184,11 @@ const DEFAULT_ABILITIES = [
 export function createBlock(type: BlockType, x: number, y: number): Block {
   const id = uid();
   const base = {id, x, y, rotation: 0};
+
+  if (isSheetBlockType(type)) {
+    const [width, height] = SHEET_SIZES[type];
+    return {...base, type, width, height, style: {showBorder: true}, content: SHEET_DEFAULTS[type]()} as Block;
+  }
 
   switch (type) {
     case 'text':
@@ -256,13 +324,24 @@ export function createBlock(type: BlockType, x: number, y: number): Block {
   }
 }
 
-
-
-
-
-
-
-
-
-
-
+/** The spell list as a ruled table with blank lines, as in the templates. */
+export function createSpellTable(): Block {
+  const block = createBlock('spellList', 0, 0);
+  if (block.type !== 'spellList') return block;
+  const lines = [2, 4, 3, 3];
+  return {
+    ...block,
+    width: 1000,
+    height: 740,
+    style: {...block.style, fontSize: 15},
+    content: {
+      ...block.content,
+      layout: 'table',
+      showHeader: false,
+      groups: lines.map((count, level) => {
+        const blank = makeSpellGroup(level, 0, blankSpellLines(count));
+        return {...blank, spells: [...(block.content.groups[level]?.spells ?? []), ...blank.spells]};
+      }),
+    },
+  };
+}

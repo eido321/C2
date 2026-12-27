@@ -1,4 +1,4 @@
-import type {BlockViewProps} from './shared';
+import {pdfText, type BlockViewProps} from './shared';
 
 export function StatBlock({block, editing, update}: BlockViewProps<'statBlock'>) {
   const {content} = block;
@@ -31,9 +31,9 @@ export function StatBlock({block, editing, update}: BlockViewProps<'statBlock'>)
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-0.5">
-      <div className="font-display text-[calc(var(--block-font,15px)*0.8)] font-bold uppercase tracking-wide text-accent">{content.label}</div>
-      <div className="font-serif text-[calc(var(--block-font,15px)*2.4)] font-bold leading-none text-slate-800">{content.value || '—'}</div>
-      {content.hint ? <div className="text-[calc(var(--block-font,15px)*0.733)] italic text-slate-400">{content.hint}</div> : null}
+      <div {...pdfText('label')} className="font-display text-[calc(var(--block-font,15px)*0.8)] font-bold uppercase tracking-wide text-accent">{content.label}</div>
+      <div {...pdfText('value', !content.value)} className="w-full text-center font-serif text-[calc(var(--block-font,15px)*2.4)] font-bold leading-none text-slate-800">{content.value || '—'}</div>
+      {content.hint ? <div {...pdfText('hint')} className="w-full text-center text-[calc(var(--block-font,15px)*0.733)] italic text-slate-400">{content.hint}</div> : null}
     </div>
   );
 }

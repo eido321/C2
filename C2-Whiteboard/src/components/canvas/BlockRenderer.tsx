@@ -159,15 +159,16 @@ export function BlockRenderer({
   };
 
   const {style} = block;
+  const scrolls = ['list', 'spellList', 'attacks', 'skillList', 'subclassSpells'].includes(block.type);
   const chromeless = block.type === 'divider' || block.type === 'heading';
   const showChrome = !chromeless && (style?.showBorder ?? true);
 
   return (
     <div
       data-object-id={block.id}
-      tabIndex={block.type === 'list' || block.type === 'spellList' ? -1 : undefined}
+      tabIndex={scrolls ? -1 : undefined}
       onKeyDown={event => { if (event.key === 'Escape' && event.target === event.currentTarget) event.currentTarget.blur(); }}
-      data-list-block={block.type === 'list' || block.type === 'spellList' ? '' : undefined}
+      data-list-block={scrolls ? '' : undefined}
       className="group absolute select-none"
       style={{
         left: block.x,

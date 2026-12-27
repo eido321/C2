@@ -60,7 +60,7 @@ export function exportWhiteboardSheet(board: Whiteboard, openInBrowser = true): 
 export async function exportWhiteboardPdf(board: Whiteboard): Promise<void> {
   const boardJson = JSON.stringify(board);
   const encodedBoard = `${PDF_PAYLOAD_PREFIX}${encodeBase64Utf8(boardJson)}`;
-  const {buildInteractivePdf} = await import('./pdfFormExport');
+  const {buildInteractivePdf} = await import('./pdfExport');
   const bytes = await buildInteractivePdf(board, {encodedBoard, boardJson});
   downloadBlob(new Blob([bytes], {type: 'application/pdf'}), `${safeFileName(board.name)}.pdf`);
 }

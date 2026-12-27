@@ -29,17 +29,53 @@ const spell = z.looseObject({
   ritual: flag,
   components: z.object({v: z.boolean(), s: z.boolean(), m: z.boolean()}).optional(),
 });
+const tick = z.boolean();
+const texts = <K extends string>(...keys: K[]) => Object.fromEntries(keys.map((key) => [key, text])) as Record<K, typeof text>;
+const skill = z.looseObject({...texts('name', 'bonus'), proficient: tick, expertise: tick});
+const attacks = z.array(z.looseObject(texts('name', 'bonus', 'damage', 'notes')));
+const hitPoints = texts('current', 'temp', 'max', 'diceSpent', 'diceMax');
 const contents = {
+  characterHeader: z.looseObject({
+    ...texts('name', 'background', 'className', 'species', 'subclass', 'level', 'xp', 'age', 'height', 'weight', 'eyes', 'hair', 'skin', 'features'),
+    showLooks: tick,
+  }),
+  abilityCard: z.looseObject({
+    ...texts('label', 'score', 'modifier'),
+    showSave: tick,
+    save: z.looseObject({proficient: tick, bonus: text}),
+    skills: z.array(skill),
+  }),
+  skillList: z.looseObject({title: text, showExpertise: tick, rows: z.array(skill.extend({ability: text}))}),
+  tickStat: z.looseObject({...texts('label', 'value', 'tickLabel'), showValue: tick, ticked: tick}),
+  hitPoints: z.looseObject(hitPoints),
+  deathSaves: z.looseObject({successes: z.array(tick).length(3), failures: z.array(tick).length(3)}),
+  conditions: z.looseObject({exhaustion: text, conditions: z.array(z.looseObject({name: text, active: tick}))}),
+  attacks: z.looseObject({title: text, rows: attacks}),
+  resource: z.looseObject({title: text, rows: z.array(z.looseObject(texts('label', 'value')))}),
+  coins: z.looseObject({...texts('cp', 'sp', 'ep', 'gp', 'pp', 'other'), showOther: tick}),
+  subclassSpells: z.looseObject({...texts('title', 'levelLabel'), rows: z.array(z.looseObject(texts('level', 'spells')))}),
+  training: z.looseObject({
+    light: tick, medium: tick, heavy: tick, shields: tick,
+    showWeaponTicks: tick, simple: tick, martial: tick, improvised: tick,
+    ...texts('weapons', 'tools'),
+  }),
+  companion: z.looseObject({
+    ...hitPoints,
+    ...texts('name', 'size', 'type', 'ac', 'initiative', 'speed', 'senses', 'traits'),
+    abilities: z.array(z.looseObject(texts('label', 'score', 'modifier', 'save'))),
+    attacks,
+  }),
   heading: z.looseObject({text, subtitle: optionalText}),
-  text: z.looseObject({text}),
+  text: z.looseObject({text, title: optionalText, columns: number.optional()}),
   statBlock: z.looseObject({label: text, value: text, hint: optionalText}),
   divider: z.looseObject({ornament: z.boolean()}),
   image: z.looseObject({src: text, fit: z.enum(['cover', 'contain']), alt: optionalText}),
   list: z.looseObject({title: optionalText, items: z.array(listItem), ordered: z.boolean(), checklist: flag}),
-  spellSlots: z.object({rows:z.array(z.object({total:z.number().int().min(0),used:z.array(z.boolean())})).length(9).refine(rows=>rows.every((r,i)=>r.total<=slotCapacity[i] && r.used.length===slotCapacity[i]))}),
+  spellSlots: z.object({rows:z.array(z.object({total:z.number().int().min(0),used:z.array(z.boolean())})).length(9).refine(rows=>rows.every((r,i)=>r.total<=slotCapacity[i] && r.used.length===slotCapacity[i])),levels:number.optional()}),
   abilityScore: z.looseObject({ability:text,modifier:text,saveDc:text,attackBonus:text}),
   abilityScores: z.looseObject({abilities: z.array(z.object({key: text, label: text, score: number}))}),
   spellList: z.looseObject({
+    layout: z.enum(['cards', 'table']).optional(),
     title: optionalText,
     showHeader: z.boolean(),
     ability: optionalText,

@@ -1,5 +1,5 @@
 import {formatModifier} from '@/lib/utils';
-import type {BlockViewProps} from './shared';
+import {pdfText, type BlockViewProps} from './shared';
 
 export function AbilityScoresBlock({block, editing, update}: BlockViewProps<'abilityScores'>) {
   const {abilities} = block.content;
@@ -26,7 +26,7 @@ export function AbilityScoresBlock({block, editing, update}: BlockViewProps<'abi
               className="w-12 bg-transparent text-center font-serif text-[calc(var(--block-font,15px)*1.6)] font-bold text-slate-800 outline-none"
             />
           ) : (
-            <div className="font-serif text-[calc(var(--block-font,15px)*1.6)] font-bold text-slate-800">{ability.score}</div>
+            <div {...pdfText(ability.key)} className="w-full text-center font-serif text-[calc(var(--block-font,15px)*1.6)] font-bold text-slate-800">{ability.score}</div>
           )}
           <div className="rounded-full border border-gold/50 bg-white px-2 text-[calc(var(--block-font,15px)*0.8)] font-semibold text-ink-soft">
             {formatModifier(ability.score)}

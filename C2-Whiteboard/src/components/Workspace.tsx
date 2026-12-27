@@ -1,13 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {ChevronDown, ChevronRight, Layers, PanelLeftClose, PanelLeftOpen, PanelRightOpen} from 'lucide-react';
-import type {BlockType} from '@/types';
 import {readBoard} from '@/lib/readBoard';
-import {createBlock} from '@/lib/blockDefaults';
+import {createBlock, createSpellTable} from '@/lib/blockDefaults';
 import {exportWhiteboardPdf} from '@/lib/io';
 import {LEFT_PANEL, RIGHT_PANEL, usePanelWidth} from '@/lib/panelWidth';
 import {useWhiteboard} from '@/store/WhiteboardContext';
 import {Canvas} from './canvas/Canvas';
-import {BlockPalette} from './panels/BlockPalette';
+import {BlockPalette, type PaletteType} from './panels/BlockPalette';
 import {LayersPanel} from './panels/LayersPanel';
 import {PropertiesPanel} from './panels/PropertiesPanel';
 import {PrintableBoard} from './print/PrintableBoard';
@@ -24,6 +23,7 @@ export function Workspace({onOpenStart, menuOpen}: {onOpenStart: (account: boole
   const containerRef = useRef<HTMLDivElement>(null);
   const printRef = useRef<HTMLElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const [snap, setSnap] = useState(false);
   const [leftOpen, setLeftOpen] = useState(() => window.innerWidth >= 850);
   const [layersOpen, setLayersOpen] = useState(true);
@@ -33,21 +33,27 @@ export function Workspace({onOpenStart, menuOpen}: {onOpenStart: (account: boole
   const {selectedIds, board} = state;
 
   const exportSheet = async () => {
+    if (exporting) return;
+    setExporting(true);
     dispatch({type: 'SELECT', id: null});
     setEditingId(null);
     try {
+      // Let the button show its busy state before the page is laid out.
+      await new Promise((resolve) => setTimeout(resolve, 50));
       await exportWhiteboardPdf(board);
     } catch (err) {
       window.alert(`Could not export PDF: ${err instanceof Error ? err.message : 'unknown error'}`);
+    } finally {
+      setExporting(false);
     }
   };
 
-  const addBlock = (type: BlockType) => {
+  const addBlock = (type: PaletteType) => {
     const rect = containerRef.current?.getBoundingClientRect();
     const {pan, zoom} = state.board.viewport;
     const cx = rect ? (rect.width / 2 - pan.x) / zoom : 200;
     const cy = rect ? (rect.height / 2 - pan.y) / zoom : 200;
-    const block = createBlock(type, 0, 0);
+    const block = type === 'spellTable' ? createSpellTable() : createBlock(type, 0, 0);
     block.x = Math.round(cx - block.width / 2);
     block.y = Math.round(cy - block.height / 2);
     dispatch({type: 'ADD_BLOCK', block});
@@ -140,7 +146,7 @@ export function Workspace({onOpenStart, menuOpen}: {onOpenStart: (account: boole
 
   return (
     <div inert={menuOpen} className={menuOpen ? "hidden" : "flex h-full w-full flex-col"}>
-      <TopBar onOpenStart={onOpenStart} onExportSheet={exportSheet} />
+      <TopBar onOpenStart={onOpenStart} onExportSheet={exportSheet} exporting={exporting} />
       <div className="editor-body relative flex min-h-0 flex-1">
         {leftOpen ? (
           <aside

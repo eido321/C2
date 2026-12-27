@@ -1,7 +1,11 @@
 import {setSlotTotal} from '@/lib/slotRows';
+import {slotCount} from '@/lib/spellList';
 import {PDFCheckBox, PDFTextField, type PDFDocument} from 'pdf-lib';
 import type {Whiteboard} from '@/types';
 import {listItemText, withListItemChecked, withListItemText} from './listContent';
+import {getPath, isSheetBlockType, leafPaths, setPath} from './sheetFields';
+import {spellNotes} from './spellList';
+import {formatModifier} from './utils';
 import {sanitizeFieldName} from './pdfFieldName';
 
 // The embedded board retains layout, hidden blocks and values without form controls.
@@ -43,7 +47,7 @@ export function applyPdfFields(pdf: PDFDocument, board: Whiteboard): Whiteboard 
         strings(block.content, ['text', 'subtitle']);
         break;
       case 'text':
-        strings(block.content, ['text']);
+        strings(block.content, ['title', 'text']);
         break;
       case 'statBlock':
         strings(block.content, ['label', 'value', 'hint']);
@@ -62,9 +66,10 @@ export function applyPdfFields(pdf: PDFDocument, board: Whiteboard): Whiteboard 
         const content = block.content;
         strings(content, ['title']);
         content.items = content.items.map((item, i) => {
+          // Older exports drew the marker inside the field.
           const prefix = content.checklist ? '' : content.ordered ? i + 1 + '. ' : '• ';
           const raw = text('item.' + i + '.text');
-          const value = raw?.startsWith(prefix) ? raw.slice(prefix.length) : raw;
+          const value = raw !== listItemText(item) && raw?.startsWith(prefix) ? raw.slice(prefix.length) : raw;
           let next =
             value === undefined || value === listItemText(item) ? item : withListItemText(item, value);
           const mark = checked('item.' + i + '.checked');
@@ -78,11 +83,16 @@ export function applyPdfFields(pdf: PDFDocument, board: Whiteboard): Whiteboard 
         strings(block.content, ['title', 'ability', 'saveDc', 'attackBonus']);
         for (const group of block.content.groups) {
           const key = 'group.' + group.id;
+          const total = slotCount(group.slotsTotal);
+          const remaining = Math.max(0, total - slotCount(group.slotsExpended));
           group.slotsTotal = Math.max(0, integer(key + '.total', group.slotsTotal));
           group.slotsExpended = Math.min(
             group.slotsTotal,
             Math.max(0, integer(key + '.expended', group.slotsExpended)),
           );
+          // Current exports show slots as remaining/total, like the board.
+          const left = integer(key + '.remaining', remaining);
+          if (left !== remaining) group.slotsExpended = Math.min(group.slotsTotal, Math.max(0, group.slotsTotal - left));
           for (const spell of group.spells) {
             const prefix = 'spell.' + spell.id + '.';
             strings(spell, ['name'], prefix);
@@ -91,10 +101,35 @@ export function applyPdfFields(pdf: PDFDocument, board: Whiteboard): Whiteboard 
               spell.description = description;
               if (!description) spell.notes = '';
             }
+            strings(spell, ['castingTime', 'range'], prefix);
+            const notes = text(prefix + 'notes');
+            if (notes !== undefined && notes !== spellNotes(spell)) spell.notes = notes;
+            for (const key of ['concentration', 'ritual'] as const) {
+              const mark = checked(prefix + key);
+              if (mark !== undefined && mark !== !!spell[key]) spell[key] = mark;
+            }
+            const material = checked(prefix + 'material');
+            if (material !== undefined && material !== !!spell.components?.m)
+              spell.components = {v: false, s: false, ...spell.components, m: material};
             spell.prepared = checked(prefix + 'prepared') ?? spell.prepared;
           }
         }
         break;
+      default:
+        if (isSheetBlockType(block.type)) {
+          const before = block.content;
+          // Fields are named after the value's place in the content.
+          for (const path of leafPaths(before)) {
+            const value = typeof getPath(before, path) === 'boolean' ? checked(path) : text(path);
+            if (value !== undefined) block.content = setPath(block.content, path, value) as never;
+          }
+          if (block.type === 'abilityCard') {
+            const {content} = block;
+            const old = before as typeof content;
+            if (content.score !== old.score && content.modifier === old.modifier && /^\d+$/.test(content.score.trim()))
+              content.modifier = formatModifier(Number(content.score));
+          }
+        }
     }
   }
   return board;

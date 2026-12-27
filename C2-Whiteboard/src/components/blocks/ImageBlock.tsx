@@ -49,9 +49,12 @@ export function ImageBlock({block, editing, update}: BlockViewProps<'image'>) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-slate-400">
-      <ImageIcon size={28} />
-      <span className="text-xs">Double-click to add image</span>
+    <div className="flex h-full w-full flex-col text-slate-400">
+      {content.alt && <div className="sheet-title" style={{fontSize: '0.75rem'}}>{content.alt}</div>}
+      <div data-pdf-skip className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1">
+        <ImageIcon size={28} />
+        <span className="text-xs">Double-click to add image</span>
+      </div>
     </div>
   );
 }

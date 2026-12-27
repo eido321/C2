@@ -8,17 +8,20 @@ A Figma-like whiteboard for building **custom D&D character sheets** out of drag
 - **Freeform blocks** — absolutely positioned with drag-to-move, 8-handle resize, delete (`Del`/`Backspace`), duplicate (`Ctrl`/`Cmd`+`D`), layering, and optional snap-to-grid.
 - **Block types**
   - `heading` — title + subtitle
-  - `text` — free-form notes / paragraphs
+  - `text` — free-form notes / paragraphs, with an optional title and two-column layout
   - `abilityScores` — the six D&D abilities with auto-computed modifiers
   - `statBlock` — a labeled stat (AC, HP, Speed, Initiative, Proficiency…)
   - `image` — image URL or uploaded file (stored as a data URL)
   - `divider` — decorative section break
   - `list` — editable bullet / numbered list (inventory, features…)
-  - `spellList` — spell levels, preparation, slots and descriptions
+  - `spellList` — spell levels, preparation, slots and descriptions, as the original cards (Spell List) or as a table (Spell Table); a switch in its settings changes between them
+  - `spellSlots`, `abilityScore` — slot tracker (levels 1–9 or 1–5) and spellcasting card
+  - Printed-sheet elements: character header, ability card with skills, skills & saves, tick-box stat, hit points, death saves, conditions, attacks, class resource, coins, subclass spells, equipment training and companion
 - **Left palette** to add blocks near the center of the current viewport.
 - **Right properties panel** to edit the selected block's content, typography, container style, and exact position/size.
 - **Top bar** with editable title, templates, private sheets, JSON backups, fillable PDF export, PDF/HTML/JSON import and save status.
-- **Templates** — Blank canvas, Universal Character Sheet and D&D class-specific layouts.
+- **PDF export** — the first page is the board as arranged, with its own fonts, colours, images and rotation, and fillable fields over the text. List rows scrolled out of view and descriptions of collapsed spells follow on extra pages. Sheets placed side by side with an empty strip of at least 80 units between them (as the templates do) become one page each. Importing the PDF brings edits back.
+- **Templates** — Blank canvas, Universal Character Sheet and one layout per D&D class. Each has two or three letter-shaped sheets: combat, biography and gear, and spells.
 - **My character sheets** — create an account with a username and password. Open saved sheets across devices or copy an existing browser draft into the account. The editor confirms when an account save finishes.
 
 ## Tech stack

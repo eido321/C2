@@ -463,6 +463,26 @@ export function SpellListEditor({
         <LibraryBig size={16} /> Browse spells
       </button>
 
+      <div role="group" aria-label="Spell book layout">
+        <span className="field-label">Spell book layout</span>
+        <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1">
+          {([['cards', 'Spell cards'], ['table', 'Spell table']] as const).map(([layout, label]) => {
+            const active = (content.layout ?? 'cards') === layout;
+            return (
+              <button
+                key={layout}
+                type="button"
+                aria-pressed={active}
+                onClick={() => set({layout})}
+                className={cn('rounded-md px-2 py-1.5 text-sm font-medium', active ? 'bg-white text-accent shadow-sm' : 'text-slate-500 hover:text-slate-800')}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <details className="rounded-lg border border-slate-200 px-2.5 py-2">
         <summary className="cursor-pointer text-sm font-medium text-slate-700">Spell List settings</summary>
         <div className="mt-3 space-y-3">

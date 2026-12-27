@@ -1,4 +1,4 @@
-import type {BlockViewProps} from './shared';
+import {pdfText, type BlockViewProps} from './shared';
 
 export function HeadingBlock({block, editing, update}: BlockViewProps<'heading'>) {
   const {style, content} = block;
@@ -28,13 +28,14 @@ export function HeadingBlock({block, editing, update}: BlockViewProps<'heading'>
   return (
     <div className="flex h-full w-full flex-col justify-center overflow-hidden" style={{textAlign: align}}>
       <div
+        {...pdfText('text', !content.text)}
         className="font-display font-bold leading-tight text-accent"
         style={{fontSize: style?.fontSize ?? 34, color: style?.color}}
       >
         {content.text || 'Heading'}
       </div>
       {content.subtitle ? (
-        <div className="font-serif italic text-slate-500" style={{fontSize: (style?.fontSize ?? 34) * 15 / 34}}>
+        <div {...pdfText('subtitle')} className="font-serif italic text-slate-500" style={{fontSize: (style?.fontSize ?? 34) * 15 / 34}}>
           {content.subtitle}
         </div>
       ) : null}
